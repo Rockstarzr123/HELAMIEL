@@ -258,16 +258,61 @@ class FrontendViewRenderingTest {
         mockMvc.perform(post("/tienda/pedidos").with(csrf()).contentType("application/json").content(compra(producto,1)))
                 .andExpect(status().isOk());
         var pedido = pedidos.findAllByOrderByIdDesc().get(0);
-        mockMvc.perform(get("/seguimiento").param("numero",pedido.id.toString()))
+        mockMvc.perform(get("/seguimiento").param("numero",pedido.getNumero().toString()))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Consultar")));
-        mockMvc.perform(get("/seguimiento/estado").param("numero",pedido.id.toString()))
+        mockMvc.perform(get("/seguimiento/estado").param("numero",pedido.getNumero().toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"numero\":"+pedido.id+",\"estado\":\"PENDIENTE\"}",org.springframework.test.json.JsonCompareMode.STRICT));
+                .andExpect(content().json("{\"numero\":"+pedido.getNumero()+",\"estado\":\"PENDIENTE\"}",org.springframework.test.json.JsonCompareMode.STRICT));
         mockMvc.perform(get("/pedidos/pendientes").with(user("admin").roles("ADMIN")).sessionAttr("usuarioLogueado","admin"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString(pedido.id.toString())));
         servicio.cambiar(pedido.id, pedido.getSiguiente());
-        mockMvc.perform(get("/seguimiento/estado").param("numero",pedido.id.toString()))
+        mockMvc.perform(get("/seguimiento/estado").param("numero",pedido.getNumero().toString()))
                 .andExpect(content().string(containsString("PREPARANDO")));
         mockMvc.perform(get("/seguimiento/estado").param("numero","99999999999")).andExpect(status().isNotFound());
+    }
+    @Test @Transactional
+    void pasarelaRechazaApruebaYRevierteSinDuplicar() throws Exception {
+        var producto = helado();
+        var sesion = new org.springframework.mock.web.MockHttpSession();
+        var inicio = mockMvc.perform(post("/tienda/pago/iniciar").session(sesion).with(csrf())
+                        .contentType("application/json").content(compra(producto,2)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var respuesta = new com.fasterxml.jackson.databind.ObjectMapper().readTree(inicio);
+        org.junit.jupiter.api.Assertions.assertEquals(10000, respuesta.get("total").asInt());
+        var token = respuesta.get("token").asText();
+        String pago = "{\"token\":\""+token+"\",\"tarjeta\":\"DEMO_VISA\"}";
+        long cantidad = pedidos.count();
+        mockMvc.perform(post("/tienda/pago/confirmar").session(sesion).with(csrf()).contentType("application/json")
+                .content(pago.replace("DEMO_VISA","DEMO_RECHAZADA"))).andExpect(status().isPaymentRequired());
+        org.junit.jupiter.api.Assertions.assertEquals(3,producto.getStock());
+        org.junit.jupiter.api.Assertions.assertEquals(cantidad,pedidos.count());
+        for(int i=0;i<2;i++) {
+            mockMvc.perform(post("/tienda/pago/confirmar").session(sesion).with(csrf())
+                    .contentType("application/json").content(pago)).andExpect(status().isOk())
+                    .andExpect(content().string(containsString(token)));
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(1,producto.getStock());
+        org.junit.jupiter.api.Assertions.assertEquals(cantidad+1,pedidos.count());
+        var p = pedidos.findAllByOrderByIdDesc().get(0);
+        org.junit.jupiter.api.Assertions.assertEquals("Aprobado · prueba",p.getPago());
+        org.junit.jupiter.api.Assertions.assertNotEquals(p.id,p.getNumero());
+        servicio.cambiar(p.id,com.helamiel.helamiel.model.Pedido.Estado.CANCELADO);
+        org.junit.jupiter.api.Assertions.assertEquals("Reversado · prueba",p.getPago());
+        org.junit.jupiter.api.Assertions.assertEquals(3,producto.getStock());
+    }
+
+    @Test @Transactional
+    void cotizacionNoReservaStock() throws Exception {
+        var producto=helado();
+        var sesion=new org.springframework.mock.web.MockHttpSession();
+        var inicio=mockMvc.perform(post("/tienda/pago/iniciar").session(sesion).with(csrf())
+                .contentType("application/json").content(compra(producto,2)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String token=new com.fasterxml.jackson.databind.ObjectMapper().readTree(inicio).get("token").asText();
+        producto.setStock(1);
+        productoRepository.saveAndFlush(producto);
+        mockMvc.perform(post("/tienda/pago/confirmar").session(sesion).with(csrf()).contentType("application/json")
+                .content("{\"token\":\""+token+"\",\"tarjeta\":\"DEMO_VISA\"}")).andExpect(status().isConflict());
+        org.junit.jupiter.api.Assertions.assertEquals(1,producto.getStock());
     }
 }

@@ -43,3 +43,15 @@ nav .access:after{content:'Admin';font-size:14px}
 .regresar{display:block;text-align:center;margin-top:14px}
 @media(max-width:650px){nav{gap:5px}.seguir{font-size:14px}nav .logo{font-size:26px}nav .access{padding:3px}#abrir{padding:8px;gap:4px}}
 @media(max-width:370px){nav{justify-content:space-between}nav .logo{font-size:23px}nav .access:after,.seguir,#abrir{font-size:12px}}
+
+#pasarela .pago-resumen{margin:24px 0 18px;padding:24px;border-radius:18px;background:#ffedf1 url('/img/confites.svg');color:var(--ink)}
+#importe{color:var(--berry);font-size:30px;margin:10px 0}
+#pasarela fieldset{border:0;padding:0;margin:20px 0}
+#pasarela legend{font-weight:700;margin-bottom:12px}
+#pasarela label{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #e4d3d9;border-radius:14px;margin-bottom:10px;cursor:pointer;font-weight:400}
+#pasarela label:has(:checked){background:#fff7fa;border-color:var(--berry)}
+#pasarela input[type=radio]{width:19px;height:19px;margin:0;accent-color:var(--berry)}
+#pasarela .regresar{background:none;color:var(--berry);margin:16px auto;font-weight:600}
+#errorPago{color:#a40035;font-weight:600}
+#operacion{overflow-wrap:anywhere;font-size:13px;margin:12px 0;color:#795866}
+#carrito button:disabled{opacity:.6;cursor:wait}

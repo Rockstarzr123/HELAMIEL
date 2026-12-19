@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.*;
 import java.util.*;
 
 public interface PedidoRepository extends JpaRepository<Pedido,Long> {
-    @Query("select p.estado from Pedido p where p.id=:id")
+    @Query("select p.estado from Pedido p where p.numeroPublico=:id or (p.numeroPublico is null and p.id=:id)")
     Optional<Pedido.Estado> consultarEstado(Long id);
 
     @Query("select p.id from Pedido p where p.estado=:estado order by p.id desc")

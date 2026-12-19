@@ -96,16 +96,22 @@ public class SecurityConfig {
         http
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives(
-                    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"))
+                    "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; "
+                    + "script-src 'self' https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js; "
+                    + "style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+                    + "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; "
+                    + "connect-src 'self'; frame-src 'none'"))
+                .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter(
+                    "Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()"))
                 .referrerPolicy(referrer -> referrer.policy(
-                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**"))
+                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/login", "/api/auth/register"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/vitrina", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado").permitAll()
+                .requestMatchers("/vitrina", "/tienda/pago/iniciar", "/tienda/pago/confirmar", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado").permitAll()
                 .requestMatchers("/", "/panel", "/pedidos", "/pedidos/**", "/productos/**", "/guardar", "/logout").hasRole("ADMIN")
-                .requestMatchers("/login", "/plantilla-demo.html", "/api/auth/**", "/css/**", "/js/**", "/img/**",
-                    "/webjars/**", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
-                .anyRequest().authenticated())
+                .requestMatchers("/login", "/api/auth/login", "/api/auth/register", "/css/**", "/js/**", "/img/**",
+                    "/error").permitAll()
+                .anyRequest().hasRole("ADMIN"))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .exceptionHandling(exceptions -> exceptions
                 .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"))

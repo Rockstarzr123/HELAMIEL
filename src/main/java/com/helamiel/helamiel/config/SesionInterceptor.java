@@ -32,6 +32,18 @@ public class SesionInterceptor implements HandlerInterceptor {
             return false;
         }
 
+        // Las consultas automáticas de avisos no deben prolongar la sesión indefinidamente.
+        long ahora = System.currentTimeMillis();
+        Long actividad = (Long) session.getAttribute("actividadPanel");
+        if (actividad != null && ahora - actividad > 20 * 60_000L) {
+            session.invalidate();
+            SecurityContextHolder.clearContext();
+            response.sendRedirect("/login");
+            return false;
+        }
+        if (actividad == null || !request.getServletPath().equals("/pedidos/pendientes")) {
+            session.setAttribute("actividadPanel", ahora);
+        }
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         boolean esAdministrador = authentication != null
                 && authentication.isAuthenticated()

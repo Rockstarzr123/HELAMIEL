@@ -92,37 +92,85 @@
   }
   fields.metodo.onchange=delivery;
   delivery();
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if (busy || !Object.keys(cart).length) return;
+  const gateway=$('#pasarela'), send=form.querySelector('button[type=submit]');
+  let token;
+  const online=()=>fields.pago.value==='tarjeta';
+  function updateLabel() {send.textContent=online()?'Continuar al pago':'Confirmar pedido';}
+  fields.pago.onchange=updateLabel;
+  updateLabel();
+  function edit() {
+    if (busy || !$('#recibo').hidden) return;
+    gateway.hidden=true;
+    token=null;
+    rows.hidden=false;
+    form.hidden=!Object.keys(cart).length;
+    $('#titulo-carrito').textContent='Tu carrito';
+    drawer.scrollTop=0;
+  }
+  $('#editarCompra').onclick=edit;
+  drawer.addEventListener('close',edit);
+  drawer.addEventListener('cancel',e=>{if (busy) e.preventDefault();});
+  async function submit(url,body,button,error) {
+    if (busy) return;
     busy=true;
-    const send=form.querySelector('button');
-    send.disabled=true;
-    send.textContent='Registrando…';
-    $('#error').textContent='';
+    const label=button.textContent;
+    button.disabled=true;
+    button.textContent='Procesando…';
+    $('#cerrar').disabled=true;
+    error.textContent='';
     try {
-      const items=Object.entries(cart).map(([id,cantidad])=>({id:Number(id),cantidad,precio:products.get(id).price}));
-      const response=await fetch('/tienda/pedidos',{method:'POST',headers:{
+      const response=await fetch(url,{method:'POST',headers:{
         'Content-Type':'application/json','X-CSRF-TOKEN':$('meta[name="_csrf"]').content
-      },body:JSON.stringify({referencia:reference,cliente:fields.cliente.value.trim(),
-        telefono:fields.telefono.value,domicilio:fields.metodo.value==='domicilio',
-        direccion:fields.direccion.disabled?null:fields.direccion.value.trim(),items})});
-      if(response.status===403 || response.redirected) {
-        $('#error').textContent='Tu sesión venció. Recarga la página para continuar.';return;
+      },body:JSON.stringify(body)});
+      if (response.status===403 || response.redirected) {
+        error.textContent='Tu sesión venció. Recarga la página para continuar.';return;
+      }
+      if (response.status===429) {
+        error.textContent='Demasiados intentos. Espera un minuto antes de continuar.';return;
       }
       const data=await response.json();
-      if(!response.ok || !data.numero) {
-        $('#error').textContent=data.error || 'Revisa tus datos y vuelve a intentarlo.';return;
+      if(!response.ok) {
+        error.textContent=data.error || 'Revisa tus datos y vuelve a intentarlo.';return;
       }
+      if(data.token) {
+        token=data.token;
+        form.hidden=true;
+        rows.hidden=true;
+        gateway.reset();
+        $('#errorPago').textContent='';
+        $('#titulo-carrito').textContent='Pago de prueba';
+        $('#importe').textContent=currency.format(data.total)+' COP';
+        $('#tipoEntrega').textContent=fields.metodo.value==='domicilio'?'Domicilio sin costo':'Recogida en tienda';
+        gateway.hidden=false;
+        drawer.scrollTop=0;
+        return;
+      }
+      if(!data.numero) throw new Error();
       cart={}; reference=crypto.randomUUID(); render();
-      form.reset(); $('#vacio').hidden=true;
-      $('#recibo p').textContent='Pedido #'+data.numero+' · '+currency.format(data.total)+' · Pendiente de preparación. No se realizó ningún cobro.';
+      form.reset(); gateway.hidden=true; $('#vacio').hidden=true;
+      $('#titulo-carrito').textContent='Confirmación';
+      $('#recibo p').textContent='Pedido #'+data.numero+' · '+currency.format(data.total)+' · '+data.pago+'. No se realizó ningún cobro.';
+      $('#operacion').textContent=data.operacion?'Operación de prueba: '+data.operacion:'';
       $('#recibo').hidden=false;
-      document.querySelector('#rastrear').href='/seguimiento?numero='+data.numero;
+      $('#rastrear').href='/seguimiento?numero='+data.numero;
       open();
       drawer.scrollTop=0;
-    } catch {$('#error').textContent='No pudimos confirmar la respuesta. Reintenta sin cambiar el carrito.';}
-    finally {busy=false; send.disabled=false;send.textContent='Confirmar pedido';}
+    } catch {error.textContent='No pudimos confirmar la respuesta. Reintenta sin cambiar el carrito.';}
+    finally {busy=false;button.disabled=false;button.textContent=label;$('#cerrar').disabled=false;}
+  }
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if (!Object.keys(cart).length) return;
+    const items=Object.entries(cart).map(([id,cantidad])=>({id:Number(id),cantidad,precio:products.get(id).price}));
+    submit(online()?'/tienda/pago/iniciar':'/tienda/pedidos',{
+      referencia:reference,cliente:fields.cliente.value.trim(),telefono:fields.telefono.value,
+      domicilio:fields.metodo.value==='domicilio',direccion:fields.direccion.disabled?null:fields.direccion.value.trim(),items
+    },send,$('#error'));
+  });
+  gateway.addEventListener('submit',event=>{
+    event.preventDefault();
+    submit('/tienda/pago/confirmar',{token,tarjeta:gateway.elements.tarjeta.value},
+           gateway.querySelector('[type=submit]'),$('#errorPago'));
   });
   render();
   if(changed) {$('#error').textContent='Ajustamos las unidades al stock disponible. Revisa el total.';open();}

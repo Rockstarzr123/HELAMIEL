@@ -65,3 +65,10 @@ input{width:100%}
 }
 @media(max-width:360px){.menu{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.zoom img{transition:none}}
+
+body{background-color:#fffbf7;background-image:url('/img/confites.svg'),radial-gradient(ellipse at 0 45%,#ffedf2,transparent 45%),radial-gradient(ellipse at 100% 75%,#fff1d7,transparent 45%)}
+body nav{background:#fffbf7;box-shadow:0 0 0 12px #fffbf7}
+.hero{background-image:url('/img/confites.svg'),linear-gradient(120deg,#ffe3ea,#ffd6dd)}
+#contacto{background-image:url('/img/confites.svg')}
+article{box-shadow:0 5px 18px #75022c0c}
+footer{background:#fffbf7}

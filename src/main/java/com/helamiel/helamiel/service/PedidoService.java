@@ -31,13 +31,32 @@ public class PedidoService {
                 new IllegalStateException("El producto ya no está en el catálogo. Actualiza la página."));
     }
 
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+
     @Transactional
     public Pedido crear(Compra compra) {
+        return registrar(compra,null);
+    }
+
+    @Transactional(readOnly=true)
+    public BigDecimal cotizar(Compra compra) {
+        return preparar(compra,false).total;
+    }
+
+    @Transactional
+    public Pedido registrar(Compra compra, String operacion) {
         String clave = compra.referencia().toString();
         var anterior = pedidos.findByReferencia(clave);
         if (anterior.isPresent()) return anterior.get();
-        var pedido = new Pedido();
+        var pedido = preparar(compra,true);
         pedido.referencia = clave;
+        pedido.numeroPublico = RANDOM.nextLong(100000000000L,1000000000000L);
+        pedido.operacion = operacion;
+        return pedidos.saveAndFlush(pedido);
+    }
+
+    private Pedido preparar(Compra compra, boolean confirmar) {
+        var pedido = new Pedido();
         pedido.cliente = compra.cliente().strip();
         pedido.telefono = compra.telefono();
         if (compra.domicilio()) {
@@ -51,16 +70,17 @@ public class PedidoService {
             if (items.put(item.id(),item) != null) throw new IllegalStateException("Producto repetido.");
         }
         for (Item item : items.values()) {
-            Producto p = bloquear(item.id());
+            Producto p = confirmar ? bloquear(item.id()) : productos.findById(item.id())
+                    .orElseThrow(() -> new IllegalStateException("El producto ya no está disponible."));
             if (!p.isEstado() || p.getStock() < item.cantidad())
                 throw new IllegalStateException("No hay suficientes unidades de " + p.getNombre() + ". Actualiza la página.");
             if (p.getPrecio().compareTo(item.precio()) != 0)
                 throw new IllegalStateException("El precio cambió. Actualiza la página y revisa el total.");
-            p.setStock(p.getStock() - item.cantidad());
+            if (confirmar) p.setStock(p.getStock() - item.cantidad());
             pedido.lineas.add(new Pedido.Linea(p,item.cantidad()));
             pedido.total = pedido.total.add(p.getPrecio().multiply(BigDecimal.valueOf(item.cantidad())));
         }
-        return pedidos.saveAndFlush(pedido);
+        return pedido;
     }
 
     @Transactional

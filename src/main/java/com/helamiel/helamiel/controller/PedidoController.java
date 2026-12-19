@@ -26,14 +26,58 @@ public class PedidoController {
     @ResponseBody
     public ResponseEntity<?> comprar(@Valid @RequestBody PedidoService.Compra compra, BindingResult errores) {
         if (errores.hasErrors()) return ResponseEntity.badRequest().body(Map.of("error","Revisa el nombre, teléfono y cantidades."));
+        return registrar(compra,null);
+    }
+
+    private static final String INTENTO = "helamiel.intento";
+    private record Intento(java.util.UUID token, PedidoService.Compra compra, long vence) {}
+    public record Autorizacion(@jakarta.validation.constraints.NotNull java.util.UUID token,
+                               @jakarta.validation.constraints.NotNull Tarjeta tarjeta) {}
+    public enum Tarjeta { DEMO_VISA, DEMO_RECHAZADA }
+
+    @PostMapping("/tienda/pago/iniciar")
+    @ResponseBody
+    public ResponseEntity<?> iniciar(@Valid @RequestBody PedidoService.Compra compra, BindingResult errores,
+                                     jakarta.servlet.http.HttpSession sesion) {
+        if (errores.hasErrors()) return ResponseEntity.badRequest().body(Map.of("error","Revisa los datos del pedido."));
         try {
-            var p = servicio.crear(compra);
-            return ResponseEntity.ok(Map.of("numero",p.id,"total",p.total));
+            var previo = pedidos.findByReferencia(compra.referencia().toString());
+            if (previo.isPresent()) return recibo(previo.get());
+            var total = servicio.cotizar(compra);
+            var intento = new Intento(java.util.UUID.randomUUID(), compra, System.currentTimeMillis()+300000);
+            sesion.setAttribute(INTENTO, intento);
+            return ResponseEntity.ok(Map.of("token",intento.token(),"total",total));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(409).body(Map.of("error",ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/tienda/pago/confirmar")
+    @ResponseBody
+    public ResponseEntity<?> confirmar(@Valid @RequestBody Autorizacion autorizacion, BindingResult errores,
+                                       jakarta.servlet.http.HttpSession sesion) {
+        if (errores.hasErrors() || !(sesion.getAttribute(INTENTO) instanceof Intento intento)
+                || !intento.token().equals(autorizacion.token()) || intento.vence() <= System.currentTimeMillis())
+            return ResponseEntity.status(409).body(Map.of("error","La operación venció. Vuelve al carrito para iniciar otra."));
+        var previo = pedidos.findByReferencia(intento.compra().referencia().toString());
+        if (previo.isPresent()) return recibo(previo.get());
+        if (autorizacion.tarjeta() == Tarjeta.DEMO_RECHAZADA)
+            return ResponseEntity.status(402).body(Map.of("error","Pago de prueba rechazado. Elige la tarjeta aprobada o vuelve al carrito."));
+        return registrar(intento.compra(), intento.token().toString());
+    }
+
+    private ResponseEntity<?> recibo(Pedido p) {
+        return ResponseEntity.ok(Map.of("numero",p.getNumero(),"total",p.total,"pago",p.getPago(),
+                "operacion",p.operacion == null ? "" : p.operacion));
+    }
+
+    private ResponseEntity<?> registrar(PedidoService.Compra compra, String operacion) {
+        try {
+            return recibo(servicio.registrar(compra,operacion));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(409).body(Map.of("error",e.getMessage()));
         } catch (org.springframework.dao.DataIntegrityViolationException e) {
-            var p = pedidos.findByReferencia(compra.referencia().toString()).orElseThrow(() -> e);
-            return ResponseEntity.ok(Map.of("numero",p.id,"total",p.total));
+            return recibo(pedidos.findByReferencia(compra.referencia().toString()).orElseThrow(() -> e));
         }
     }
 

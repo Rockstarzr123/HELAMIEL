@@ -16,6 +16,21 @@ public class Pedido {
     public Long id;
     @Column(nullable=false, unique=true, length=36)
     public String referencia;
+    @Column(unique=true)
+    public Long numeroPublico;
+    @Column(length=36,unique=true)
+    public String operacion;
+
+    public Long getNumero() { return numeroPublico == null ? id : numeroPublico; }
+
+    public String getPago() {
+        if (operacion != null) return estado == Estado.CANCELADO ? "Reversado · prueba" : "Aprobado · prueba";
+        return switch (estado) {
+            case CANCELADO -> "Sin cobro";
+            case ENTREGADO -> "Recibido · prueba";
+            default -> "Pago al recibir";
+        };
+    }
     public LocalDateTime fecha = LocalDateTime.now(ZoneId.of("America/Bogota"));
     public String cliente;
     public String telefono;

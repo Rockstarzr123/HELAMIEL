@@ -15,13 +15,15 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
+        registry.addInterceptor(new LimiteSolicitudes()).addPathPatterns(
+                "/login", "/api/auth/**", "/tienda/**", "/seguimiento/estado");
         registry.addInterceptor(new SesionInterceptor())
                 .addPathPatterns("/**")
                 .excludePathPatterns(
                         "/login",
                         "/logout",
                         "/plantilla-demo.html",
-                        "/vitrina", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado",
+                        "/vitrina", "/tienda/pago/iniciar", "/tienda/pago/confirmar", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado",
                         "/api/**",
                         "/img/**",
                         "/css/**",

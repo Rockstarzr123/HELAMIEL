@@ -71,12 +71,33 @@
     </label>
     <p id="punto">Calle del Sorbete 12-34, Medellín · Punto ficticio</p>
     <label id="destino" hidden>Dirección de entrega <input name="direccion" minlength="5" maxlength="180" placeholder="Calle Nube 10-20, Medellín"></label>
-    <p>Pago simulado al recibir · Precios en COP</p>
+    <label>Método de pago
+      <select name="pago"><option value="tarjeta">Tarjeta de prueba</option><option value="recibir">Pago al recibir</option></select>
+    </label>
+    <p>Simulación en pesos colombianos · Sin cobros reales</p>
     <p id="error" role="alert"></p>
     <button type="submit" class="cta">Confirmar pedido</button>
   </form>
+  <form id="pasarela" hidden>
+    <div class="pago-resumen">
+      <small>Helamiel · Pago de prueba</small>
+      <h3 id="importe"></h3>
+      <span id="tipoEntrega"></span>
+    </div>
+    <p>Esto es una simulación. Elige una tarjeta de muestra. No se solicita información bancaria ni se mueve dinero.</p>
+    <fieldset>
+      <legend>Tarjeta de prueba</legend>
+      <label><input type="radio" name="tarjeta" value="DEMO_VISA" checked>
+        <span><strong>VISA ···· 4242</strong><br>Simular aprobación</span></label>
+      <label><input type="radio" name="tarjeta" value="DEMO_RECHAZADA">
+        <span><strong>Mastercard ···· 0002</strong><br>Simular rechazo</span></label>
+    </fieldset>
+    <p id="errorPago" role="alert"></p>
+    <button class="cta" type="submit">Pagar en modo prueba</button>
+    <button class="regresar" type="button" id="editarCompra">Volver al carrito</button>
+  </form>
   <section id="recibo" hidden aria-live="polite">
-    <h3>¡Pedido recibido!</h3><p></p><a id="rastrear" href="/seguimiento" class="cta">Seguir mi pedido</a>
+    <h3>¡Pedido recibido!</h3><p></p><div id="operacion"></div><a id="rastrear" href="/seguimiento" class="cta">Seguir mi pedido</a>
     <a href="/vitrina" class="regresar">Volver a la tienda</a>
   </section>
 </dialog>
