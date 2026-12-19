@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480">
+<defs>
+ <pattern id="waffle" width="19" height="19" patternUnits="userSpaceOnUse"><rect width="19" height="19" fill="#fcb447"/><path d="M0 0L19 19M0 19L19 0" stroke="#ae501e" stroke-width="2"/></pattern>
+ <filter id="grain"><feTurbulence baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/></filter>
+ <g id="ball"><path d="M-91 24Q-104-12-78-54Q-56-95-7-92Q22-101 50-76Q90-58 91-10Q108 13 89 36Q104 61 72 65Q53 93 30 79Q6 101-19 84Q-39 94-58 73Q-90 83-87 54Q-112 42-91 24Z"/>
+ <path d="M-76-6Q-64-65 0-72M-62 7l13-23M18-70l14 5" fill="none" stroke="#fff6dc" stroke-width="9" opacity=".56"/>
+ <path d="M-85 32Q32 79 81-40Q113 30 67 54Q-12 110-85 32" fill="#481220" opacity=".15"/></g>
+ <path id="spark" d="M0-32Q3-3 23 0Q3 3 0 32Q-3 3-23 0Q-3-3 0-32" fill="#962732"/>
+</defs>
+<ellipse cx="282" cy="442" rx="152" ry="12" fill="#d77a59"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+ <rect x="344" y="48" width="93" height="195" rx="6" transform="rotate(27 390 146)" fill="url(#waffle)" stroke="#8d401d" stroke-width="4"/>
+ <use href="#ball" x="208" y="221" fill="#a7b774"/>
+ <use href="#ball" x="354" y="218" fill="#77362b"/>
+ <use href="#ball" x="278" y="152" fill="#fff2c6"/>
+ <path fill="#c52731" d="M186 141Q205 51 279 57Q361 60 370 149Q346 111 340 156C338 182 312 180 314 147Q317 90 290 118Q265 151 251 116Q234 94 222 142C220 176 203 173 203 147Q203 128 186 141"/>
+ <circle cx="270" cy="61" r="29" fill="#a51027"/><path d="M272 48Q283 15 324 9" fill="none" stroke="#503222" stroke-width="5"/>
+ <path d="M252 58l7-9" stroke="#ff9974" stroke-width="7"/>
+ <path d="M99 256H461Q439 356 314 376L307 408Q315 420 366 430V440H194V430Q245 420 253 408L246 376Q121 356 99 256" fill="#154c41"/>
+ <path d="M150 285Q186 348 252 352M273 389v19" fill="none" stroke="#90bc93" stroke-width="10"/>
+ <rect x="88" y="248" width="384" height="27" rx="13" fill="#286853"/>
+ <path d="M110 257H357" stroke="#ade0ae" stroke-width="5"/>
+</g>
+<use href="#spark" x="93" y="118"/><use href="#spark" x="476" y="329"/><use href="#spark" transform="translate(130 65) scale(.55)"/>
+<rect width="100%" height="100%" filter="url(#grain)" opacity=".21"/>
+</svg>

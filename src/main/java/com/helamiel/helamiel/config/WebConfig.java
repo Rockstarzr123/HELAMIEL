@@ -7,8 +7,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Registra el {@link SesionInterceptor} para proteger las paginas del
- * panel administrativo, excluyendo el login, la API REST y los recursos
- * estaticos (CSS/JS), que deben quedar siempre accesibles.
+ * panel administrativo, excluyendo las paginas publicas, la API REST y los
+ * recursos estaticos (CSS/JS), que deben quedar siempre accesibles.
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -20,7 +20,10 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/login",
                         "/logout",
+                        "/plantilla-demo.html",
+                        "/vitrina",
                         "/api/**",
+                        "/img/**",
                         "/css/**",
                         "/js/**",
                         "/webjars/**"

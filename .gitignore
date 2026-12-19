@@ -19,6 +19,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+deploy/ubuntu-apache-mysql/.env
 
 ### STS / Eclipse ###
 .apt_generated/
@@ -56,3 +57,5 @@ postman/HELAMIEL.postman_collection.json
 postman/README_TESTING.md
 postman/VIDEO_SCRIPT.md
 postman/TEST_RESULTS.md
+
+.netlify/

@@ -1,16 +1,23 @@
 package com.helamiel.helamiel.config;
 
 import com.helamiel.helamiel.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
  * Configuracion de seguridad para el modulo de autenticacion.
@@ -18,16 +25,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
  * <p>Expone el bean {@link PasswordEncoder} (implementado con BCrypt)
  * necesario para cifrar y verificar contrasenas de usuario.</p>
  *
- * <p>Ademas define explicitamente un {@link SecurityFilterChain} que
- * permite el acceso publico a todas las rutas. Esto es necesario porque
- * el proyecto incluye la dependencia {@code spring-boot-starter-security}
- * en el classpath: sin un filtro propio, Spring Boot activa su seguridad
- * automatica por defecto (Basic Auth con usuario "user" y una contrasena
- * aleatoria generada en cada arranque), bloqueando con 401 hasta el propio
- * endpoint de registro. Como HELAMIEL maneja su propia autenticacion vía
- * {@code /api/auth/register} y {@code /api/auth/login}, se desactiva aqui
- * la seguridad automatica de Spring y se deja el control de acceso a la
- * logica de negocio de {@code AuthController} y {@code AuthService}.</p>
+ * <p>La cuenta administrativa se aprovisiona mediante variables de entorno.
+ * Las cuentas creadas por el registro publico reciben solo el rol USER.</p>
  */
 @Configuration
 public class SecurityConfig {
@@ -48,22 +47,45 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository) {
+    public UserDetailsService userDetailsService(
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder,
+            @Value("${HELAMIEL_ADMIN_USER:}") String usuarioAdministrador,
+            @Value("${HELAMIEL_ADMIN_PASSWORD:}") String contrasenaAdministrador) {
+        String administradorConfigurado = usuarioAdministrador.trim();
+        boolean administradorHabilitado = !administradorConfigurado.isEmpty()
+                && !contrasenaAdministrador.isBlank();
+
         return username -> usuarioRepository.findByUsuario(username)
                 .filter(usuario -> usuario.isEstado())
                 .map(usuario -> User.withUsername(usuario.getUsuario())
                         .password(usuario.getPassword())
-                        .roles("USER")
+                        .roles(esAdministrador(usuario.getUsuario(), usuario.getPassword(),
+                                administradorConfigurado, contrasenaAdministrador,
+                                administradorHabilitado, passwordEncoder) ? "ADMIN" : "USER")
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado."));
+    }
+
+    private boolean esAdministrador(String usuario, String passwordHash, String usuarioAdministrador,
+                                    String contrasenaAdministrador, boolean administradorHabilitado,
+                                    PasswordEncoder passwordEncoder) {
+        return administradorHabilitado
+                && usuario.equals(usuarioAdministrador)
+                && passwordEncoder.matches(contrasenaAdministrador, passwordHash);
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
     }
 
     /**
      * Define la cadena de filtros de seguridad HTTP.
      *
-     * <p>Permite el acceso sin autenticacion a todas las rutas (paginas
-     * Thymeleaf y API REST) y desactiva CSRF, ya que la API se consume
-     * con clientes como Postman que no manejan token CSRF de sesion.</p>
+     * <p>Las operaciones administrativas requieren el rol ADMIN. El registro
+     * y el login REST permanecen publicos; el resto de la API requiere
+     * autenticacion. CSRF se ignora solo para los endpoints REST de autenticacion.</p>
      *
      * @param http configurador de seguridad HTTP proporcionado por Spring.
      * @return cadena de filtros lista para usar.
@@ -72,14 +94,26 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"))
+                .referrerPolicy(referrer -> referrer.policy(
+                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/api/auth/**", "/css/**", "/js/**", "/img/**",
+                .requestMatchers("/vitrina").permitAll()
+                .requestMatchers("/", "/panel", "/productos/**", "/guardar", "/logout").hasRole("ADMIN")
+                .requestMatchers("/login", "/plantilla-demo.html", "/api/auth/**", "/css/**", "/js/**", "/img/**",
                     "/webjars/**", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                 .anyRequest().authenticated())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .httpBasic(basic -> basic.disable())
-                .formLogin(form -> form.disable());
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"))
+                .defaultAuthenticationEntryPointFor(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                    (RequestMatcher) request -> request.getServletPath().startsWith("/api/")))
+            .httpBasic(basic -> basic.disable())
+            .formLogin(form -> form.disable());
 
         return http.build();
     }

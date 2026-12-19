@@ -1,92 +1,92 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(titulo='Gestión de Productos')}"></head>
-<body th:attr="data-abrir-modal=${abrirModal}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titulo='Productos | HELAMIEL')}"></head>
+<body class="admin-page admin-page-products" th:attr="data-abrir-modal=${abrirModal}">
 
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <aside th:replace="~{fragments/layout :: sidebar(activo='productos')}"></aside>
-<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div th:replace="~{fragments/layout :: backdrop}"></div>
 
-<main class="admin-content">
-
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb">
+<main class="admin-content" id="main-content">
+    <nav aria-label="Ruta de navegación">
         <ol class="breadcrumb admin-breadcrumb">
-            <li class="breadcrumb-item"><a th:href="@{/productos}"><i class="bi bi-house-door"></i> Inicio</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/productos}"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Panel</a></li>
             <li class="breadcrumb-item active" aria-current="page">Gestión de productos</li>
         </ol>
     </nav>
 
-    <div class="admin-header">
+    <header class="admin-header products-page-header">
         <div>
-            <h1 class="admin-title"><i class="bi bi-box-seam"></i> Gestión de Productos</h1>
-            <p class="admin-subtitle">Administra el catálogo de helados, toppings e insumos de la heladería.</p>
+            <p class="eyebrow">CATÁLOGO · HELAMIEL</p>
+            <h1 class="admin-title"><span class="title-mark"><i class="bi bi-box-seam" aria-hidden="true"></i></span> Gestión de Productos</h1>
+            <p class="admin-subtitle">Administra la información, disponibilidad y clasificación de los productos.</p>
         </div>
-        <button type="button" class="btn btn-primary-brand" data-bs-toggle="modal" data-bs-target="#modalRegistrar">
-            <i class="bi bi-plus-lg"></i> Nuevo producto
+        <button type="button" class="btn btn-primary-brand new-product-button" data-bs-toggle="modal" data-bs-target="#modalRegistrar">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nuevo producto</span>
         </button>
-    </div>
+    </header>
 
-    <!-- Mensajes -->
-    <div class="alert alert-success alert-brand alert-dismissible fade show" role="alert" th:if="${mensajeExito}">
-        <i class="bi bi-check-circle-fill"></i> <span th:text="${mensajeExito}"></span>
+    <div class="alert alert-success alert-brand alert-dismissible fade show" role="status" th:if="${mensajeExito}">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span th:text="${mensajeExito}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
     <div class="alert alert-danger alert-brand alert-dismissible fade show" role="alert" th:if="${mensajeError}">
-        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${mensajeError}"></span>
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <span th:text="${mensajeError}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
 
-    <!-- Cards resumen -->
-    <div class="stat-cards">
-        <div class="stat-card">
-            <div class="stat-icon bg-primary-soft"><i class="bi bi-box-seam"></i></div>
-            <div>
-                <p class="stat-value" th:text="${totalProductos}">0</p>
-                <p class="stat-label">Productos listados</p>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon bg-success-soft"><i class="bi bi-check2-circle"></i></div>
-            <div>
-                <p class="stat-value" th:text="${#lists.size(productos.?[estado == true])}">0</p>
-                <p class="stat-label">Activos</p>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon bg-danger-soft"><i class="bi bi-slash-circle"></i></div>
-            <div>
-                <p class="stat-value" th:text="${#lists.size(productos.?[estado == false])}">0</p>
-                <p class="stat-label">Inactivos</p>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon bg-accent-soft"><i class="bi bi-tags"></i></div>
-            <div>
-                <p class="stat-value" th:text="${#lists.size(categorias)}">0</p>
-                <p class="stat-label">Categorías</p>
-            </div>
-        </div>
-    </div>
+    <section class="stat-cards" aria-label="Resumen de los resultados del catálogo">
+        <article class="stat-card stat-card-primary">
+            <span class="stat-icon bg-primary-soft"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${totalProductos}">0</p><p class="stat-label">Productos listados</p></div>
+            <span class="stat-index">01</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon bg-success-soft"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${#lists.size(productos.?[estado == true])}">0</p><p class="stat-label">Activos en resultados</p></div>
+            <span class="stat-index">02</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon bg-danger-soft"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${#lists.size(productos.?[estado == false])}">0</p><p class="stat-label">Inactivos en resultados</p></div>
+            <span class="stat-index">03</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon bg-accent-soft"><i class="bi bi-tags" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${#lists.size(categorias)}">0</p><p class="stat-label">Categorías disponibles</p></div>
+            <span class="stat-index">04</span>
+        </article>
+    </section>
 
-    <!-- Filtros y búsqueda -->
-    <div class="admin-card filter-card">
+    <section class="admin-card filter-card" aria-labelledby="filter-title">
+        <div class="filter-heading">
+            <div>
+                <p class="eyebrow">CONSULTA DEL CATÁLOGO</p>
+                <h2 id="filter-title">Encuentra un producto</h2>
+            </div>
+            <span class="filter-heading-note"><i class="bi bi-sliders" aria-hidden="true"></i> Búsqueda y filtros</span>
+        </div>
         <form th:action="@{/productos}" method="get" class="filter-form">
             <div class="filter-field filter-field-grow">
-                <label for="texto"><i class="bi bi-search"></i> Buscar</label>
-                <input type="text" id="texto" name="texto" class="form-control"
-                       placeholder="Nombre, descripción o categoría..." th:value="${texto}">
+                <label for="texto">Buscar por nombre, descripción o categoría</label>
+                <div class="filter-input-wrap">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="texto" name="texto" class="form-control"
+                           placeholder="Ej. fresa, chocolate, toppings..." th:value="${texto}">
+                </div>
             </div>
             <div class="filter-field">
-                <label for="categoria"><i class="bi bi-tags"></i> Categoría</label>
+                <label for="categoria">Categoría</label>
                 <select id="categoria" name="categoria" class="form-select">
-                    <option value="">Todas</option>
+                    <option value="">Todas las categorías</option>
                     <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}"
                             th:selected="${cat == categoriaSeleccionada}"></option>
                 </select>
             </div>
-            <div class="filter-field">
-                <label for="estado"><i class="bi bi-toggle2-on"></i> Estado</label>
+            <div class="filter-field filter-state-field">
+                <label for="estado">Estado</label>
                 <select id="estado" name="estado" class="form-select">
                     <option value="">Todos</option>
                     <option value="true" th:selected="${estadoSeleccionado != null and estadoSeleccionado == true}">Activo</option>
@@ -94,153 +94,141 @@
                 </select>
             </div>
             <div class="filter-actions">
-                <button type="submit" class="btn btn-primary-brand"><i class="bi bi-funnel"></i> Filtrar</button>
-                <a th:href="@{/productos}" class="btn btn-outline-brand"><i class="bi bi-x-circle"></i> Limpiar</a>
+                <button type="submit" class="btn btn-primary-brand"><i class="bi bi-search" aria-hidden="true"></i> Aplicar</button>
+                <a th:href="@{/productos}" class="btn btn-outline-brand"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpiar</a>
             </div>
         </form>
-    </div>
+    </section>
 
-    <!-- Tabla de productos -->
-    <div class="admin-card table-card">
-        <div class="table-responsive">
-            <table class="table admin-table align-middle">
+    <section class="admin-card table-card catalog-card" aria-labelledby="catalog-table-title">
+        <div class="catalog-card-header">
+            <div>
+                <p class="eyebrow">INFORMACIÓN REGISTRADA</p>
+                <h2 id="catalog-table-title">Catálogo de productos</h2>
+            </div>
+            <span class="catalog-result-count"><strong th:text="${totalProductos}">0</strong><span>resultados</span></span>
+        </div>
+        <div class="table-responsive catalog-table-wrap">
+            <table class="table admin-table align-middle catalog-table">
+                <caption class="visually-hidden">Productos con categoría, precio, existencias, estado y acciones disponibles</caption>
                 <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th class="text-end">Precio</th>
-                    <th class="text-center">Stock</th>
-                    <th class="text-center">Estado</th>
-                    <th>Fecha registro</th>
-                    <th class="text-center">Acciones</th>
+                    <th scope="col" class="id-column">ID</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col" class="text-end">Precio</th>
+                    <th scope="col" class="text-center">Stock</th>
+                    <th scope="col" class="text-center">Estado</th>
+                    <th scope="col">Fecha de registro</th>
+                    <th scope="col" class="text-center">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="producto : ${productos}">
-                    <td th:text="${producto.id}"></td>
-                    <td>
-                        <p class="cell-title" th:text="${producto.nombre}"></p>
-                        <p class="cell-subtitle" th:text="${producto.descripcion}"></p>
+                    <td class="product-id" th:text="${'#' + producto.id}">#0</td>
+                    <td class="product-cell">
+                        <span class="product-row-mark" aria-hidden="true"><i class="bi bi-cup-straw"></i></span>
+                        <span class="product-cell-copy">
+                            <strong class="cell-title" th:text="${producto.nombre}">Producto</strong>
+                            <span class="cell-subtitle" th:text="${producto.descripcion != null and !producto.descripcion.isBlank() ? producto.descripcion : 'Sin descripción'}">Descripción del producto</span>
+                        </span>
                     </td>
-                    <td><span class="badge-categoria" th:text="${producto.categoria}"></span></td>
-                    <td class="text-end" th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}"></td>
-                    <td class="text-center" th:text="${producto.stock}"></td>
+                    <td><span class="badge-categoria" th:text="${producto.categoria}">Categoría</span></td>
+                    <td class="product-price text-end" th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}">$ 0,00</td>
+                    <td class="product-stock text-center" th:text="${producto.stock}">0</td>
                     <td class="text-center">
                         <span class="badge-estado" th:classappend="${producto.estado} ? 'estado-activo' : 'estado-inactivo'"
                               th:text="${producto.estado} ? 'Activo' : 'Inactivo'"></span>
                     </td>
-                    <td th:text="${producto.fechaRegistro != null ? #temporals.format(producto.fechaRegistro, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    <td class="product-date" th:text="${producto.fechaRegistro != null ? #temporals.format(producto.fechaRegistro, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
                     <td class="text-center">
                         <div class="table-actions">
                             <button type="button" class="btn-icon-action btn-edit"
                                     data-bs-toggle="modal" th:data-bs-target="'#modalEditar' + ${producto.id}"
-                                    title="Editar producto">
-                                <i class="bi bi-pencil-square"></i>
+                                    th:attr="aria-label=${'Editar ' + producto.nombre}" title="Editar producto">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
                             </button>
-                            <form th:action="@{'/productos/eliminar/' + ${producto.id}}" method="post"
-                                  class="form-eliminar d-inline">
+                            <form th:action="@{'/productos/eliminar/' + ${producto.id}}" method="post" class="form-eliminar d-inline">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                                <button type="submit" class="btn-icon-action btn-delete" title="Eliminar producto">
-                                    <i class="bi bi-trash3"></i>
+                                <button type="submit" class="btn-icon-action btn-delete"
+                                        th:attr="aria-label=${'Eliminar ' + producto.nombre}" title="Eliminar producto">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i>
                                 </button>
                             </form>
                         </div>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(productos)}">
-                    <td colspan="8" class="empty-state">
-                        <i class="bi bi-emoji-frown"></i>
-                        <p>No se encontraron productos con los criterios indicados.</p>
+                    <td colspan="8" class="empty-state-cell">
+                        <div class="empty-state">
+                            <span class="empty-state-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                            <h3 class="empty-state-title">No hay productos para mostrar</h3>
+                            <p>No encontramos productos con los criterios actuales. Puedes ajustar los filtros o registrar uno nuevo.</p>
+                            <div class="empty-state-actions">
+                                <a th:href="@{/productos}" class="btn btn-outline-brand">Ver catálogo completo</a>
+                                <button type="button" class="btn btn-primary-brand" data-bs-toggle="modal" data-bs-target="#modalRegistrar">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
+                                </button>
+                            </div>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
             </table>
         </div>
-    </div>
-
+        <div class="catalog-card-footer">
+            <span><i class="bi bi-info-circle" aria-hidden="true"></i> Los datos corresponden a los productos devueltos por la consulta actual.</span>
+            <span class="table-scroll-hint"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Desliza la tabla horizontalmente para ver todas las columnas.</span>
+            <a th:href="@{/}" class="catalog-route-link">Consultar rutas <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 
-<!-- ============================================
-     MODAL: Registrar producto
-     ============================================ -->
-<div class="modal fade" id="modalRegistrar" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalRegistrar" tabindex="-1" aria-hidden="true" aria-labelledby="modalRegistrarTitle">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content admin-modal">
             <form th:action="@{/productos/guardar}" th:object="${productoDTO}" method="post"
                   class="needs-validation-custom" novalidate>
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Registrar nuevo producto</h5>
+                    <div><p class="eyebrow">CATÁLOGO · NUEVO REGISTRO</p><h2 class="modal-title" id="modalRegistrarTitle">Registrar producto</h2></div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body">
-                    <div th:replace="~{productos/form-campos :: campos}"></div>
-                </div>
+                <div class="modal-body"><div th:replace="~{productos/form-campos :: campos}"></div></div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-brand" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary-brand"><i class="bi bi-save2"></i> Guardar producto</button>
+                    <button type="submit" class="btn btn-primary-brand"><i class="bi bi-check2" aria-hidden="true"></i> Guardar producto</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- ============================================
-     MODALES: Editar producto (uno por fila)
-     ============================================ -->
-<div class="modal fade" th:each="producto : ${productos}" th:id="'modalEditar' + ${producto.id}"
-     tabindex="-1" aria-hidden="true">
+<div class="modal fade" th:each="producto : ${productos}"
+     th:with="edicionFallida=${abrirModal == 'editar-' + producto.id}"
+     th:id="'modalEditar' + ${producto.id}" tabindex="-1" aria-hidden="true"
+     th:attr="aria-labelledby='modalEditarTitle' + ${producto.id}">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content admin-modal">
-            <form th:action="@{'/productos/editar/' + ${producto.id}}" method="post"
+            <form th:if="${edicionFallida}" th:action="@{'/productos/editar/' + ${producto.id}}" method="post"
+                  th:object="${productoDTO}" class="needs-validation-custom" novalidate>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header">
+                    <div><p class="eyebrow">CATÁLOGO · ACTUALIZACIÓN</p><h2 class="modal-title" th:id="'modalEditarTitle' + ${producto.id}">Editar producto</h2></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div th:replace="~{productos/form-edicion-campos :: camposError(${producto.id}, ${producto.nombre})}"></div>
+            </form>
+            <form th:unless="${edicionFallida}" th:action="@{'/productos/editar/' + ${producto.id}}" method="post"
                   class="needs-validation-custom" novalidate>
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Editar producto</h5>
+                    <div><p class="eyebrow">CATÁLOGO · ACTUALIZACIÓN</p><h2 class="modal-title" th:id="'modalEditarTitle' + ${producto.id}">Editar producto</h2></div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Nombre del producto <span class="text-danger">*</span></label>
-                        <input type="text" name="nombre" class="form-control" required minlength="3" maxlength="100"
-                               th:value="${producto.nombre}">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Descripción</label>
-                        <textarea name="descripcion" class="form-control" rows="2" maxlength="255"
-                                  th:text="${producto.descripcion}"></textarea>
-                    </div>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Categoría <span class="text-danger">*</span></label>
-                            <input type="text" name="categoria" class="form-control" required minlength="3" maxlength="60"
-                                   th:value="${producto.categoria}">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Precio (COP) <span class="text-danger">*</span></label>
-                            <input type="number" name="precio" class="form-control" required min="0.01" step="0.01"
-                                   th:value="${producto.precio}">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Stock <span class="text-danger">*</span></label>
-                            <input type="number" name="stock" class="form-control" required min="0" step="1"
-                                   th:value="${producto.stock}">
-                        </div>
-                    </div>
-                    <div class="form-check form-switch mt-3">
-                        <input class="form-check-input" type="checkbox" role="switch" name="estado" value="true"
-                               th:id="'estadoEdit' + ${producto.id}" th:checked="${producto.estado}">
-                        <input type="hidden" name="_estado" value="on"/>
-                        <label class="form-check-label" th:for="'estadoEdit' + ${producto.id}">Producto activo</label>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-brand" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary-brand"><i class="bi bi-save2"></i> Guardar cambios</button>
-                </div>
+                <div th:replace="~{productos/form-edicion-campos :: campos(${producto.id}, ${producto.nombre})}"></div>
             </form>
         </div>
     </div>

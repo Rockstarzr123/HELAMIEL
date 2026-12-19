@@ -35,9 +35,10 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        if (!usuarioRepository.existsByUsuario(usuarioInicial)) {
+        String nombreUsuario = usuarioInicial.trim();
+        if (!usuarioRepository.existsByUsuario(nombreUsuario)) {
             Usuario usuario = new Usuario(
-                    usuarioInicial,
+                    nombreUsuario,
                     passwordEncoder.encode(contrasenaInicial),
                     LocalDateTime.now(),
                     true

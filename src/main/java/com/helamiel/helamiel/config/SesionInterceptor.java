@@ -4,6 +4,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
@@ -26,6 +29,15 @@ public class SesionInterceptor implements HandlerInterceptor {
 
         if (!haySesionActiva) {
             response.sendRedirect("/login");
+            return false;
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean esAdministrador = authentication != null
+                && authentication.isAuthenticated()
+                && authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        if (!esAdministrador) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return false;
         }
 

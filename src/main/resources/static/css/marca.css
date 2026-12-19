@@ -1,0 +1,23 @@
+:root{
+  --hm-ink:#35142e; --hm-muted:#675669; --hm-cream:#faf7f9; --hm-paper:#fff;
+  --hm-terracotta:#b20950; --hm-green:#a5094b; --hm-green-soft:#fee5ed;
+  --hm-orange:#ed6388; --hm-line:#e7dde4; --hm-cream-deep:#fff0f4;
+  --font-heading:"Commissioner",Arial,sans-serif;
+}
+body.admin-page,body.login-page,.login-access-panel{background:#faf7f9}
+.admin-topbar,.admin-sidebar{background:white;border-color:#ede1e7}
+.admin-topbar{box-shadow:0 2px 10px #46163208}
+.topbar-brand-word,.login-brand-name{font:bold italic 1.75rem Georgia;letter-spacing:-.05em}
+.topbar-brand-word{color:#b20950}
+.title-mark,.sidebar-logo,.topbar-brand-icon,.sidebar-footer-mark,.sidebar-menu a.active,.sidebar-menu a:hover{
+  background:#ffe6ef;color:#a5094b;border-color:#ffd8e7
+}
+.admin-title,.login-heading h2{letter-spacing:-.04em}
+.btn-primary-brand,.btn-primary-brand:focus{background:#ae074c;border-color:#ae074c;color:white;box-shadow:none}
+.btn-primary-brand:hover,.btn-primary-brand:active{background:#750338;border-color:#750338}
+.admin-sidebar .sidebar-footer-note,.admin-page thead th{background:#fff5f8}
+.login-brand-panel{background:linear-gradient(0deg,#2e001fd9,#4a002545),url('../img/copa.png') center/cover}
+.login-brand-copy h1{font-weight:700;letter-spacing:-.04em}
+.login-brand-copy .eyebrow,.login-brand-copy > p:last-child,.login-brand-bottom{color:white}
+.login-footer a{color:#9c0441;font-weight:600}
+

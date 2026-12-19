@@ -1,0 +1,155 @@
+package com.helamiel.helamiel.controller;
+
+import com.helamiel.helamiel.model.Producto;
+import com.helamiel.helamiel.repository.ProductoRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class FrontendViewRenderingTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Test
+    void loginPageShouldRenderWithSharedDesignAssets() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bienvenido de nuevo")))
+                .andExpect(content().string(containsString("/css/admin.css")));
+    }
+
+    @Test
+    @Transactional
+    void adminPanelShouldRenderLiveCatalogSummary() throws Exception {
+        Producto producto = new Producto(
+                "Sabor para el resumen", "Producto de prueba", "Pruebas",
+                new BigDecimal("4500.00"), 5, LocalDateTime.now());
+        producto.setEstado(true);
+        productoRepository.saveAndFlush(producto);
+
+        mockMvc.perform(get("/panel")
+                        .with(user("admin").roles("ADMIN"))
+                        .sessionAttr("usuarioLogueado", "admin"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Pulso del obrador")))
+                .andExpect(content().string(containsString("Productos activos")))
+                .andExpect(content().string(containsString("Sabor para el resumen")));
+    }
+
+    @Test
+    @Transactional
+    void publicShowcaseShouldOnlyRenderActiveProducts() throws Exception {
+        Producto visible = new Producto(
+                "Sabor visible", "Disponible en la vitrina", "Pruebas",
+                new BigDecimal("4500.00"), 5, LocalDateTime.now());
+        visible.setEstado(true);
+        productoRepository.saveAndFlush(visible);
+
+        Producto hidden = new Producto(
+                "Sabor inactivo", "No debe aparecer en la vitrina", "Pruebas",
+                new BigDecimal("4500.00"), 5, LocalDateTime.now());
+        hidden.setEstado(false);
+        productoRepository.saveAndFlush(hidden);
+
+        mockMvc.perform(get("/img/copa.png")).andExpect(status().isOk());
+        mockMvc.perform(get("/vitrina"))
+                .andExpect(content().string(containsString("Ingresar como admin")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Content-Security-Policy", containsString("frame-ancestors 'none'")))
+                .andExpect(content().string(containsString("/img/copa.png")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sabor visible")))
+                .andExpect(content().string(not(containsString("Sabor inactivo"))));
+    }
+
+    @Test
+    void routesPageShouldRenderWithSessionAndCsrfForm() throws Exception {
+        mockMvc.perform(get("/")
+                        .with(user("admin").roles("ADMIN"))
+                        .sessionAttr("usuarioLogueado", "admin"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Registrar ruta")))
+                .andExpect(content().string(containsString("name=\"origen\"")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")));
+    }
+
+    @Test
+    void productsPageShouldRenderWithCatalogAndProductActions() throws Exception {
+        mockMvc.perform(get("/productos")
+                        .with(user("admin").roles("ADMIN"))
+                        .sessionAttr("usuarioLogueado", "admin"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Gestión de Productos")))
+                .andExpect(content().string(containsString("Productos con categoría")))
+                .andExpect(content().string(containsString("Nuevo producto")));
+    }
+
+    @Test
+    @Transactional
+    void productsPageShouldRenderEditFormsWhenProductsExist() throws Exception {
+        Producto producto = productoRepository.saveAndFlush(new Producto(
+                "Helado de prueba", "Producto para validar la vista", "Pruebas",
+                new BigDecimal("3500.00"), 5, LocalDateTime.now()));
+
+        mockMvc.perform(get("/productos")
+                        .with(user("admin").roles("ADMIN"))
+                        .sessionAttr("usuarioLogueado", "admin"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Helado de prueba")))
+                .andExpect(content().string(containsString("name=\"nombre\"")))
+                .andExpect(content().string(containsString("nombreEdit" + producto.getId())));
+    }
+
+    @Test
+    @Transactional
+    void invalidProductEditShouldRenderItsFieldErrors() throws Exception {
+        Producto producto = productoRepository.saveAndFlush(new Producto(
+                "Helado de prueba", "Producto para validar la vista", "Pruebas",
+                new BigDecimal("3500.00"), 5, LocalDateTime.now()));
+
+        var flashAttributes = mockMvc.perform(post("/productos/editar/{idProducto}", producto.getId())
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .sessionAttr("usuarioLogueado", "admin")
+                        .param("nombre", "")
+                        .param("descripcion", "Descripción")
+                        .param("categoria", "Pruebas")
+                        .param("precio", "3500.00")
+                        .param("stock", "5")
+                        .param("estado", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/productos"))
+                .andReturn()
+                .getFlashMap();
+
+        mockMvc.perform(get("/productos")
+                        .with(user("admin").roles("ADMIN"))
+                        .sessionAttr("usuarioLogueado", "admin")
+                        .flashAttrs(flashAttributes))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-abrir-modal=\"editar-" + producto.getId() + "\"")))
+                .andExpect(content().string(containsString("El nombre es obligatorio.")));
+    }
+}

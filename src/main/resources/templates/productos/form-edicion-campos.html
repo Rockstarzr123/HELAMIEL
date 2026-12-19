@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="campos(productoId, nombreProducto)">
+    <div class="modal-body">
+        <div class="product-form-intro">
+            <span class="product-form-intro-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+            <p>Actualiza los datos de <strong th:text="${nombreProducto}">este producto</strong>. Los campos con <span class="required-mark">*</span> son obligatorios.</p>
+        </div>
+        <input type="hidden" name="_estado" value="on">
+        <div class="mb-3">
+            <label class="form-label" th:for="'nombreEdit' + ${productoId}">Nombre del producto <span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" name="nombre" th:value="${producto.nombre}" th:id="'nombreEdit' + ${productoId}"
+                   class="form-control" required minlength="3" maxlength="100"
+                   th:attr="aria-describedby=${'nombreEditHint' + productoId}">
+            <span class="visually-hidden" th:id="'nombreEditHint' + ${productoId}">Entre 3 y 100 caracteres.</span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" th:for="'descripcionEdit' + ${productoId}">Descripción <span class="field-optional">OPCIONAL</span></label>
+            <textarea name="descripcion" th:text="${producto.descripcion}" th:id="'descripcionEdit' + ${productoId}"
+                      class="form-control" rows="3" maxlength="255"
+                      th:attr="aria-describedby=${'descripcionEditHint' + productoId}"></textarea>
+            <span class="visually-hidden" th:id="'descripcionEditHint' + ${productoId}">Descripción opcional de hasta 255 caracteres.</span>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" th:for="'categoriaEdit' + ${productoId}">Categoría <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="text" name="categoria" th:value="${producto.categoria}" th:id="'categoriaEdit' + ${productoId}"
+                       class="form-control" required minlength="3" maxlength="60"
+                       th:attr="aria-describedby=${'categoriaEditHint' + productoId}">
+                <span class="visually-hidden" th:id="'categoriaEditHint' + ${productoId}">Ingresa una categoría de al menos 3 caracteres.</span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" th:for="'precioEdit' + ${productoId}">Precio (COP) <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" name="precio" th:value="${producto.precio}" th:id="'precioEdit' + ${productoId}"
+                       class="form-control" required min="0.01" step="0.01"
+                       th:attr="aria-describedby=${'precioEditHint' + productoId}">
+                <span class="visually-hidden" th:id="'precioEditHint' + ${productoId}">El precio debe ser mayor que cero.</span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" th:for="'stockEdit' + ${productoId}">Stock <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" name="stock" th:value="${producto.stock}" th:id="'stockEdit' + ${productoId}"
+                       class="form-control" required min="0" step="1"
+                       th:attr="aria-describedby=${'stockEditHint' + productoId}">
+                <span class="visually-hidden" th:id="'stockEditHint' + ${productoId}">El stock no puede ser negativo.</span>
+            </div>
+        </div>
+        <div class="product-status-field">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" name="estado" value="true"
+                       th:checked="${producto.estado}" th:id="'estadoEdit' + ${productoId}">
+                <label class="form-check-label" th:for="'estadoEdit' + ${productoId}">Producto activo</label>
+            </div>
+            <span>El estado identifica si el producto está activo o inactivo en el catálogo.</span>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-brand" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary-brand"><i class="bi bi-check2" aria-hidden="true"></i> Guardar cambios</button>
+    </div>
+</th:block>
+<th:block th:fragment="camposError(productoId, nombreProducto)" th:object="${productoDTO}">
+    <div class="modal-body">
+        <div class="product-form-intro">
+            <span class="product-form-intro-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+            <p>Actualiza los datos de <strong th:text="${nombreProducto}">este producto</strong>. Los campos con <span class="required-mark">*</span> son obligatorios.</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" th:for="'nombreEdit' + ${productoId}">Nombre del producto <span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" th:field="*{nombre}" th:id="'nombreEdit' + ${productoId}" class="form-control" required minlength="3" maxlength="100"
+                   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+                   th:attr="aria-invalid=${#fields.hasErrors('nombre')},aria-describedby=${#fields.hasErrors('nombre') ? 'nombreEditError' + productoId : 'nombreEditHint' + productoId}">
+            <span class="visually-hidden" th:id="'nombreEditHint' + ${productoId}">Entre 3 y 100 caracteres.</span>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" th:id="'nombreEditError' + ${productoId}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" th:for="'descripcionEdit' + ${productoId}">Descripción <span class="field-optional">OPCIONAL</span></label>
+            <textarea th:field="*{descripcion}" th:id="'descripcionEdit' + ${productoId}" class="form-control" rows="3" maxlength="255"
+                      th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"
+                      th:attr="aria-invalid=${#fields.hasErrors('descripcion')},aria-describedby=${#fields.hasErrors('descripcion') ? 'descripcionEditError' + productoId : 'descripcionEditHint' + productoId}"></textarea>
+            <span class="visually-hidden" th:id="'descripcionEditHint' + ${productoId}">Descripción opcional de hasta 255 caracteres.</span>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}" th:id="'descripcionEditError' + ${productoId}"></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" th:for="'categoriaEdit' + ${productoId}">Categoría <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="text" th:field="*{categoria}" th:id="'categoriaEdit' + ${productoId}" class="form-control" required minlength="3" maxlength="60"
+                       th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid'"
+                       th:attr="aria-invalid=${#fields.hasErrors('categoria')},aria-describedby=${#fields.hasErrors('categoria') ? 'categoriaEditError' + productoId : 'categoriaEditHint' + productoId}">
+                <span class="visually-hidden" th:id="'categoriaEditHint' + ${productoId}">Ingresa una categoría de al menos 3 caracteres.</span>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}" th:id="'categoriaEditError' + ${productoId}"></div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" th:for="'precioEdit' + ${productoId}">Precio (COP) <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" th:field="*{precio}" th:id="'precioEdit' + ${productoId}" class="form-control" required min="0.01" step="0.01"
+                       th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'"
+                       th:attr="aria-invalid=${#fields.hasErrors('precio')},aria-describedby=${#fields.hasErrors('precio') ? 'precioEditError' + productoId : 'precioEditHint' + productoId}">
+                <span class="visually-hidden" th:id="'precioEditHint' + ${productoId}">El precio debe ser mayor que cero.</span>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}" th:id="'precioEditError' + ${productoId}"></div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" th:for="'stockEdit' + ${productoId}">Stock <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" th:field="*{stock}" th:id="'stockEdit' + ${productoId}" class="form-control" required min="0" step="1"
+                       th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'"
+                       th:attr="aria-invalid=${#fields.hasErrors('stock')},aria-describedby=${#fields.hasErrors('stock') ? 'stockEditError' + productoId : 'stockEditHint' + productoId}">
+                <span class="visually-hidden" th:id="'stockEditHint' + ${productoId}">El stock no puede ser negativo.</span>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}" th:id="'stockEditError' + ${productoId}"></div>
+            </div>
+        </div>
+        <div class="product-status-field">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" th:field="*{estado}" th:id="'estadoEdit' + ${productoId}">
+                <label class="form-check-label" th:for="'estadoEdit' + ${productoId}">Producto activo</label>
+            </div>
+            <span>El estado identifica si el producto está activo o inactivo en el catálogo.</span>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-brand" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary-brand"><i class="bi bi-check2" aria-hidden="true"></i> Guardar cambios</button>
+    </div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titulo='Resumen | HELAMIEL')}"></head>
+<body class="admin-page admin-page-dashboard">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<aside th:replace="~{fragments/layout :: sidebar(activo='panel')}"></aside>
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+
+<main class="admin-content" id="main-content">
+    <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb admin-breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">Resumen</li>
+        </ol>
+    </nav>
+
+    <header class="admin-header">
+        <div>
+            <p class="eyebrow">HELAMIEL · GESTIÓN ARTESANAL</p>
+            <h1 class="admin-title"><span class="title-mark"><i class="bi bi-speedometer2" aria-hidden="true"></i></span> Pulso del obrador</h1>
+            <p class="admin-subtitle">Un resumen del catálogo y los recorridos registrados.</p>
+        </div>
+        <div class="panel-header-actions">
+            <a class="btn btn-outline-brand" th:href="@{/vitrina}">
+                <i class="bi bi-eye" aria-hidden="true"></i> Vitrina pública
+            </a>
+            <a class="btn btn-primary-brand" th:href="@{/productos}">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Gestionar productos
+            </a>
+        </div>
+    </header>
+
+    <section class="stat-cards panel-stat-cards" aria-label="Resumen actual">
+        <article class="stat-card stat-card-primary">
+            <span class="stat-icon bg-primary-soft"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${totalProductos}">0</p><p class="stat-label">Productos registrados</p></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon bg-success-soft"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${productosActivos}">0</p><p class="stat-label">Productos activos</p></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon bg-danger-soft"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${productosInactivos}">0</p><p class="stat-label">Productos inactivos</p></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon bg-accent-soft"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+            <div><p class="stat-value" th:text="${totalRutas}">0</p><p class="stat-label">Rutas registradas</p></div>
+        </article>
+    </section>
+
+    <div class="panel-content-grid">
+        <section class="admin-card panel-catalog-card" aria-labelledby="panel-catalog-title">
+            <div class="catalog-card-header">
+                <div>
+                    <p class="eyebrow">CATÁLOGO · <span th:text="${totalCategorias}">0</span> CATEGORÍAS</p>
+                    <h2 id="panel-catalog-title">Productos registrados</h2>
+                </div>
+                <a class="catalog-route-link" th:href="@{/productos}">Ver catálogo <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table panel-products-table align-middle">
+                    <caption class="visually-hidden">Productos registrados, ordenados del más reciente al más antiguo</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Producto</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col" class="text-end">Precio</th>
+                        <th scope="col" class="text-center">Estado</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="producto : ${productosRecientes}">
+                        <td><strong class="cell-title panel-product-name" th:text="${producto.nombre}">Producto</strong></td>
+                        <td><span class="badge-categoria" th:text="${producto.categoria}">Categoría</span></td>
+                        <td class="product-price text-end" th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}">$ 0,00</td>
+                        <td class="text-center">
+                            <span class="badge-estado" th:classappend="${producto.estado} ? 'estado-activo' : 'estado-inactivo'"
+                                  th:text="${producto.estado} ? 'Activo' : 'Inactivo'"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(productosRecientes)}">
+                        <td colspan="4" class="empty-state-cell">
+                            <div class="empty-state panel-empty-state">
+                                <span class="empty-state-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+                                <h2 class="empty-state-title">El catálogo aún está vacío</h2>
+                                <p>Registra un producto para que aparezca en este resumen.</p>
+                                <a class="btn btn-primary-brand" th:href="@{/productos}">Abrir catálogo</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-card panel-quick-links" aria-labelledby="panel-quick-links-title">
+            <p class="eyebrow">ACCESOS DIRECTOS</p>
+            <h2 id="panel-quick-links-title">Sigue con la gestión</h2>
+            <p>Abre cada módulo para consultar o actualizar su información.</p>
+            <a class="panel-quick-link" th:href="@{/productos}">
+                <span class="panel-quick-link-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+                <span><strong>Catálogo de productos</strong><small>Buscar, filtrar y administrar productos</small></span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            <a class="panel-quick-link" th:href="@{/}">
+                <span class="panel-quick-link-icon"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+                <span><strong>Rutas de reparto</strong><small>Consultar recorridos o registrar uno nuevo</small></span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            <a class="panel-quick-link" th:href="@{/vitrina}">
+                <span class="panel-quick-link-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+                <span><strong>Vitrina pública</strong><small>Ver los productos activos del catálogo</small></span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

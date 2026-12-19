@@ -4,47 +4,67 @@
 <th:block th:fragment="campos">
     <input type="hidden" th:field="*{id}"/>
 
-    <div class="mb-3">
-        <label class="form-label">Nombre del producto <span class="text-danger">*</span></label>
-        <input type="text" th:field="*{nombre}" class="form-control" required minlength="3" maxlength="100"
-               th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
-               placeholder="Ej: Helado de Fresa Artesanal">
-        <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+    <div class="product-form-intro">
+        <span class="product-form-intro-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+        <p>Completa la información principal del producto. Los campos con <span class="required-mark">*</span> son obligatorios.</p>
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Descripción</label>
-        <textarea th:field="*{descripcion}" class="form-control" rows="2" maxlength="255"
+        <label class="form-label" for="nombre">Nombre del producto <span class="required-mark" aria-hidden="true">*</span></label>
+        <input type="text" th:field="*{nombre}" class="form-control" required minlength="3" maxlength="100"
+               th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+               th:attr="aria-invalid=${#fields.hasErrors('nombre')},aria-describedby=${#fields.hasErrors('nombre') ? 'nombre-error' : 'nombre-hint'}"
+               placeholder="Ej. Helado de fresa artesanal">
+        <span class="visually-hidden" id="nombre-hint">Entre 3 y 100 caracteres.</span>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" id="nombre-error"></div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="descripcion">Descripción <span class="field-optional">OPCIONAL</span></label>
+        <textarea th:field="*{descripcion}" class="form-control" rows="3" maxlength="255"
                   th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"
-                  placeholder="Ingredientes, presentación, notas..."></textarea>
-        <div class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></div>
+                  th:attr="aria-invalid=${#fields.hasErrors('descripcion')},aria-describedby=${#fields.hasErrors('descripcion') ? 'descripcion-error' : 'descripcion-hint'}"
+                  placeholder="Ingredientes, presentación o notas del producto..."></textarea>
+        <span class="visually-hidden" id="descripcion-hint">Descripción opcional de hasta 255 caracteres.</span>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}" id="descripcion-error"></div>
     </div>
 
     <div class="row g-3">
         <div class="col-md-6">
-            <label class="form-label">Categoría <span class="text-danger">*</span></label>
+            <label class="form-label" for="categoria">Categoría <span class="required-mark" aria-hidden="true">*</span></label>
             <input type="text" th:field="*{categoria}" class="form-control" required minlength="3" maxlength="60"
                    th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid'"
-                   placeholder="Ej: Helados, Toppings, Bebidas" list="listaCategorias">
-            <div class="invalid-feedback" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></div>
+                   th:attr="aria-invalid=${#fields.hasErrors('categoria')},aria-describedby=${#fields.hasErrors('categoria') ? 'categoria-error' : 'categoria-hint'}"
+                   placeholder="Ej. Helados, toppings o bebidas" list="listaCategorias">
+            <span class="visually-hidden" id="categoria-hint">Ingresa una categoría de al menos 3 caracteres.</span>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}" id="categoria-error"></div>
         </div>
         <div class="col-md-3">
-            <label class="form-label">Precio (COP) <span class="text-danger">*</span></label>
+            <label class="form-label" for="precio">Precio (COP) <span class="required-mark" aria-hidden="true">*</span></label>
             <input type="number" th:field="*{precio}" class="form-control" required min="0.01" step="0.01"
-                   th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'" placeholder="0.00">
-            <div class="invalid-feedback" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+                   th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'"
+                   th:attr="aria-invalid=${#fields.hasErrors('precio')},aria-describedby=${#fields.hasErrors('precio') ? 'precio-error' : 'precio-hint'}"
+                   placeholder="0.00">
+            <span class="visually-hidden" id="precio-hint">El precio debe ser mayor que cero.</span>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}" id="precio-error"></div>
         </div>
         <div class="col-md-3">
-            <label class="form-label">Stock <span class="text-danger">*</span></label>
+            <label class="form-label" for="stock">Stock <span class="required-mark" aria-hidden="true">*</span></label>
             <input type="number" th:field="*{stock}" class="form-control" required min="0" step="1"
-                   th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'" placeholder="0">
-            <div class="invalid-feedback" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+                   th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'"
+                   th:attr="aria-invalid=${#fields.hasErrors('stock')},aria-describedby=${#fields.hasErrors('stock') ? 'stock-error' : 'stock-hint'}"
+                   placeholder="0">
+            <span class="visually-hidden" id="stock-hint">El stock no puede ser negativo.</span>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}" id="stock-error"></div>
         </div>
     </div>
 
-    <div class="form-check form-switch mt-3">
-        <input class="form-check-input" type="checkbox" role="switch" th:field="*{estado}">
-        <label class="form-check-label" th:for="${#ids.prev('estado')}">Producto activo</label>
+    <div class="product-status-field">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" th:field="*{estado}">
+            <label class="form-check-label" th:for="${#ids.prev('estado')}">Producto activo</label>
+        </div>
+        <span>Los productos inactivos permanecen registrados, pero se identifican como no activos en el catálogo.</span>
     </div>
 
     <datalist id="listaCategorias">

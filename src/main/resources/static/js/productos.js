@@ -25,7 +25,7 @@
     [nombre, categoria].forEach((campo) => {
       if (!campo) return;
       const valor = campo.value.trim();
-      campo.classList.remove('is-invalid');
+      limpiarEstadoCampo(campo);
 
       if (valor.length === 0) {
         marcarInvalido(campo, 'Este campo es obligatorio, no puede quedar vacío o con solo espacios.');
@@ -40,7 +40,7 @@
     });
 
     if (precio) {
-      precio.classList.remove('is-invalid');
+      limpiarEstadoCampo(precio);
       const valorPrecio = parseFloat(precio.value);
       if (isNaN(valorPrecio) || valorPrecio <= 0) {
         marcarInvalido(precio, 'El precio debe ser un número mayor a cero.');
@@ -49,7 +49,7 @@
     }
 
     if (stock) {
-      stock.classList.remove('is-invalid');
+      limpiarEstadoCampo(stock);
       const valorStock = parseInt(stock.value, 10);
       if (isNaN(valorStock) || valorStock < 0) {
         marcarInvalido(stock, 'El stock no puede ser negativo.');
@@ -65,14 +65,27 @@
    * @param {HTMLElement} campo campo del formulario.
    * @param {string} mensaje mensaje a mostrar.
    */
+  function limpiarEstadoCampo(campo) {
+    campo.classList.remove('is-invalid');
+    campo.setAttribute('aria-invalid', 'false');
+    const feedback = campo.parentElement.querySelector('.invalid-feedback');
+    if (feedback) {
+      feedback.textContent = '';
+      feedback.style.display = 'none';
+    }
+  }
+
   function marcarInvalido(campo, mensaje) {
     campo.classList.add('is-invalid');
+    campo.setAttribute('aria-invalid', 'true');
     let feedback = campo.parentElement.querySelector('.invalid-feedback');
     if (!feedback) {
       feedback = document.createElement('div');
       feedback.className = 'invalid-feedback';
       campo.parentElement.appendChild(feedback);
     }
+    if (!feedback.id) feedback.id = campo.id ? `${campo.id}-error` : `${campo.name}-error`;
+    campo.setAttribute('aria-describedby', feedback.id);
     feedback.textContent = mensaje;
     feedback.style.display = 'block';
   }
@@ -98,7 +111,15 @@
       });
     });
 
-    // Reabrir el modal correspondiente si el backend reportó errores de validación
+    // Enfocar el primer campo al abrir un modal y mantener un flujo eficiente por teclado.
+    document.querySelectorAll('.admin-modal').forEach((modal) => {
+      modal.addEventListener('shown.bs.modal', () => {
+        const primerCampo = modal.querySelector('input:not([type=hidden]), textarea, select');
+        if (primerCampo) primerCampo.focus();
+      });
+    });
+
+    // Reabrir el modal correspondiente si el backend reportó errores de validación.
     const idModal = document.body.getAttribute('data-abrir-modal');
     if (idModal && idModal !== 'null' && idModal.length > 0) {
       const nombreModal = idModal === 'registrar' ? 'modalRegistrar' : 'modalEditar' + idModal.replace('editar-', '');

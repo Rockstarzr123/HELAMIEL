@@ -1,0 +1,52 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Helamiel | Vitrina pública</title>
+  <meta name="description" content="Conoce la carta de helados artesanales y paletas de Helamiel.">
+  <link rel="stylesheet" th:href="@{/css/carta.css}">
+</head>
+<body id="inicio">
+<nav aria-label="Principal">
+  <a class="logo" href="#inicio">Helamiel</a>
+  <a class="catalog" href="#sabores">Productos</a>
+  <a class="access" th:href="@{/login}">Ingresar como admin</a>
+</nav>
+<main id="main-content">
+  <section class="hero">
+    <div class="copy">
+      <small>Heladería artesanal</small>
+      <h1>Hoy se antoja<br> <em>un helado.</em></h1>
+      <a class="cta" href="#sabores">Ver productos ↓</a>
+    </div>
+    <img th:src="@{/img/copa.png}" width="1536" height="1024" alt="Copa de helado de fresa, chocolate y vainilla con barquillo">
+  </section>
+  <section id="sabores">
+    <div class="bar">
+      <h2>Nuestros productos</h2>
+      <p>Precios en pesos colombianos</p>
+    </div>
+    <div class="tools" th:unless="${#lists.isEmpty(productos)}">
+      <input type="search" id="buscar" aria-label="Buscar productos" placeholder="Busca tu sabor favorito">
+      <select id="categoria" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+    </div>
+    <p hidden id="sin-resultados" role="status">No encontramos productos. Prueba con otro sabor o categoría.</p>
+    <div class="menu">
+      <article th:each="producto : ${productos}">
+        <span class="category" th:text="${producto.categoria}"></span>
+        <h3 th:text="${producto.nombre}"></h3>
+        <p th:text="${producto.descripcion}"></p>
+        <div class="meta">
+          <strong th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}"></strong>
+          <span th:text="${producto.stock > 0} ? 'Disponible' : 'Agotado'"></span>
+        </div>
+      </article>
+    </div>
+    <p th:if="${#lists.isEmpty(productos)}">Estamos preparando la carta. Pronto podrás consultar aquí los sabores disponibles.</p>
+  </section>
+</main>
+<footer><a th:href="@{/login}">Acceso administrativo</a><a href="#inicio">Volver arriba ↑</a></footer>
+<script th:src="@{/js/carta.js}"></script>
+</body>
+</html>
