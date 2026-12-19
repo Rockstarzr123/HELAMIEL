@@ -59,18 +59,39 @@ public class ProductoController {
         return VISTA_LISTADO;
     }
 
+    @PostMapping("/foto/{id}")
+    public String cambiarFoto(@PathVariable Long id,
+            @RequestParam("imagen") org.springframework.web.multipart.MultipartFile imagen,
+            RedirectAttributes redirect) {
+        try {
+            var jpeg = com.helamiel.helamiel.service.ImagenProducto.procesar(imagen);
+            if (jpeg == null) throw new java.io.IOException();
+            productoService.actualizarFoto(id, jpeg);
+            redirect.addFlashAttribute("mensajeExito", "Foto actualizada.");
+        } catch (java.io.IOException | IllegalArgumentException ex) {
+            redirect.addFlashAttribute("mensajeError", "Selecciona una foto JPG o PNG de hasta 5 MB y 20 megapíxeles.");
+        }
+        return "redirect:/productos";
+    }
+
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("productoDTO") ProductoDTO productoDTO,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
 
+        try {
+            if (!bindingResult.hasErrors()) productoDTO.prepararImagen();
+        } catch (java.io.IOException | IllegalArgumentException ex) {
+            bindingResult.reject("imagen", "Selecciona una foto JPG o PNG de hasta 5 MB y 20 megapíxeles.");
+        }
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.productoDTO",
                     bindingResult);
             redirectAttributes.addFlashAttribute("productoDTO", productoDTO);
             redirectAttributes.addFlashAttribute("abrirModal", "registrar");
-            redirectAttributes.addFlashAttribute("mensajeError", "Revisa los datos del formulario.");
+            redirectAttributes.addFlashAttribute("mensajeError", bindingResult.hasGlobalErrors()
+                    ? bindingResult.getGlobalError().getDefaultMessage() : "Revisa los datos del formulario.");
             return "redirect:/productos";
         }
 
@@ -88,13 +109,19 @@ public class ProductoController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
 
+        try {
+            if (!bindingResult.hasErrors()) productoDTO.prepararImagen();
+        } catch (java.io.IOException | IllegalArgumentException ex) {
+            bindingResult.reject("imagen", "Selecciona una foto JPG o PNG de hasta 5 MB y 20 megapíxeles.");
+        }
         if (bindingResult.hasErrors()) {
             productoDTO.setId(idProducto); // Ajustado a setId en lugar de setIdProducto
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.productoDTO",
                     bindingResult);
             redirectAttributes.addFlashAttribute("productoDTO", productoDTO);
             redirectAttributes.addFlashAttribute("abrirModal", "editar-" + idProducto);
-            redirectAttributes.addFlashAttribute("mensajeError", "Revisa los datos del formulario.");
+            redirectAttributes.addFlashAttribute("mensajeError", bindingResult.hasGlobalErrors()
+                    ? bindingResult.getGlobalError().getDefaultMessage() : "Revisa los datos del formulario.");
             return "redirect:/productos";
         }
 

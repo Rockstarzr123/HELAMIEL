@@ -152,4 +152,24 @@ class FrontendViewRenderingTest {
                 .andExpect(content().string(containsString("data-abrir-modal=\"editar-" + producto.getId() + "\"")))
                 .andExpect(content().string(containsString("El nombre es obligatorio.")));
     }
+    @Test
+    @Transactional
+    void fotoEditableConservadaYValidada() throws Exception {
+        var p = productoRepository.saveAndFlush(new Producto("Foto", "Prueba", "Helados",
+                new BigDecimal("3500.00"), 3, LocalDateTime.now()));
+        var bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(30,20,1), "png", bytes);
+        for (int i = 0; i < 4; i++) {
+            var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                    .multipart("/productos/editar/" + p.getId());
+            if (i != 1) request.file("imagen", i == 3 ? new byte[]{1,2} : bytes.toByteArray());
+            var result = mockMvc.perform(request.with(user("admin").roles("ADMIN")).with(csrf())
+                    .sessionAttr("usuarioLogueado","admin").param("nombre","Foto")
+                    .param("precio","3500").param("stock","4").param("estado","true").param("categoria","Helados"))
+                    .andExpect(redirectedUrl("/productos")).andReturn();
+            org.junit.jupiter.api.Assertions.assertTrue(result.getFlashMap().containsKey(i == 3 ? "mensajeError" : "mensajeExito"));
+            mockMvc.perform(get("/img/productos/" + p.getId())).andExpect(status().isOk())
+                    .andExpect(content().contentType("image/jpeg"));
+        }
+    }
 }

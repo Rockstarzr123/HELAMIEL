@@ -20,6 +20,13 @@ import java.time.LocalDateTime;
 public class ProductoDTO {
 
     private Long id;
+    private transient org.springframework.web.multipart.MultipartFile imagen;
+    private transient byte[] jpeg;
+    public void setImagen(org.springframework.web.multipart.MultipartFile imagen) { this.imagen = imagen; }
+    public void prepararImagen() throws java.io.IOException {
+        jpeg = com.helamiel.helamiel.service.ImagenProducto.procesar(imagen);
+    }
+    public byte[] fotoProcesada() { return jpeg; }
     @NotBlank(message = "El nombre es obligatorio.")
     @Size(max = 100, message = "El nombre no puede superar 100 caracteres.")
     private String nombre;

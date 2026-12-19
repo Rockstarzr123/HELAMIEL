@@ -3,6 +3,7 @@
 <body>
 <th:block th:fragment="campos(productoId, nombreProducto)">
     <div class="modal-body">
+        <div th:replace="~{productos/form-campos :: foto(${productoId})}"></div>
         <div class="product-form-intro">
             <span class="product-form-intro-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
             <p>Actualiza los datos de <strong th:text="${nombreProducto}">este producto</strong>. Los campos con <span class="required-mark">*</span> son obligatorios.</p>
@@ -61,6 +62,7 @@
 </th:block>
 <th:block th:fragment="camposError(productoId, nombreProducto)" th:object="${productoDTO}">
     <div class="modal-body">
+        <div th:replace="~{productos/form-campos :: foto(${productoId})}"></div>
         <div class="product-form-intro">
             <span class="product-form-intro-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
             <p>Actualiza los datos de <strong th:text="${nombreProducto}">este producto</strong>. Los campos con <span class="required-mark">*</span> son obligatorios.</p>

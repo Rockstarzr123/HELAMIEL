@@ -3,6 +3,7 @@
 <body>
 <th:block th:fragment="campos">
     <input type="hidden" th:field="*{id}"/>
+    <div th:replace="~{productos/form-campos :: foto(null)}"></div>
 
     <div class="product-form-intro">
         <span class="product-form-intro-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
@@ -71,5 +72,12 @@
         <option th:each="cat : ${categorias}" th:value="${cat}"></option>
     </datalist>
 </th:block>
+<div class="foto-editor" th:fragment="foto(idFoto)">
+    <img alt="Vista previa" th:src="${idFoto == null} ? @{/img/copa.svg} : @{/productos/foto/{id}(id=${idFoto})}">
+    <label class="form-label">Foto del producto
+        <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png">
+        <small>JPG o PNG · Hasta 5 MB y 20 MP. Si no eliges otra, se conserva la foto.</small>
+    </label>
+</div>
 </body>
 </html>

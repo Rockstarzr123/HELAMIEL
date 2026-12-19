@@ -130,3 +130,24 @@
     }
   });
 })();
+
+document.querySelectorAll('.foto-editor').forEach(editor => {
+  const input = editor.querySelector('input');
+  const preview = editor.querySelector('img');
+  const initial = preview.src;
+  let url;
+  input.addEventListener('change', () => {
+    if (url) URL.revokeObjectURL(url);
+    const file = input.files[0];
+    if (file && (file.size > 5242880 || !['image/jpeg','image/png'].includes(file.type))) {
+      input.value = '';
+      alert('Selecciona un archivo JPG o PNG de hasta 5 MB.');
+    }
+    url = input.files.length ? URL.createObjectURL(file) : null;
+    preview.src = url || initial;
+  });
+  editor.closest('.modal').addEventListener('hidden.bs.modal', () => {
+    input.value = '';
+    input.dispatchEvent(new Event('change'));
+  });
+});

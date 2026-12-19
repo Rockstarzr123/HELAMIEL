@@ -24,6 +24,27 @@ public class ProductoService {
     @Autowired
     private ProductoRepository productoRepository;
 
+    @Autowired
+    private com.helamiel.helamiel.repository.FotoRepository fotos;
+
+    public void actualizarFoto(Long id, byte[] jpeg) {
+        var producto = productoRepository.findById(id).orElseThrow();
+        guardarFoto(producto, jpeg);
+    }
+
+    private void guardarFoto(Producto producto, byte[] jpeg) {
+        var foto = fotos.findById(producto.getId()).orElseGet(() ->
+                new com.helamiel.helamiel.model.FotoProducto(producto));
+        foto.reemplazar(jpeg);
+        fotos.save(foto);
+    }
+
+    private Producto guardarConFoto(Producto producto, ProductoDTO dto) {
+        Producto guardado = productoRepository.save(producto);
+        if (dto.fotoProcesada() != null) guardarFoto(guardado, dto.fotoProcesada());
+        return guardado;
+    }
+
     public ProductoService() {
     }
 
@@ -156,7 +177,7 @@ public class ProductoService {
         if (productoRepository.existePorNombreYCategoriaExcluyendoId(dto.getNombre(), dto.getCategoria(), 0)) {
             throw new ProductoDuplicadoException(dto.getNombre(), dto.getCategoria());
         }
-        return productoRepository.save(toProducto(dto));
+        return guardarConFoto(toProducto(dto), dto);
     }
 
     /**
@@ -177,8 +198,7 @@ public class ProductoService {
             producto.setPrecio(dto.getPrecio());
             producto.setStock(dto.getStock());
             producto.setEstado(dto.isEstado());
-            producto.setFechaRegistro(dto.getFechaRegistro() != null ? dto.getFechaRegistro() : LocalDateTime.now());
-            return productoRepository.save(producto);
+            return guardarConFoto(producto, dto);
         }
         throw new RuntimeException("Producto no encontrado");
     }
