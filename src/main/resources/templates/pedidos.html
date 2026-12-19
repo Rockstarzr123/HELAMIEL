@@ -29,6 +29,7 @@
       <span th:text="${#temporals.format(p.fecha,'dd/MM/yyyy · HH:mm')}"></span>
       <strong class="ms-auto fs-5" th:text="${'$ ' + #numbers.formatDecimal(p.total,1,'POINT',2,'COMMA')}"></strong>
     </header>
+    <a class="btn btn-outline-brand mb-2" th:href="@{/ventas/facturas/{id}(id=${p.id})}">Factura PDF</a>
     <p class="text-break">Seguimiento <strong th:text="|#${p.numero}|"></strong> · <strong th:text="${p.pago}"></strong>
       <small th:if="${p.operacion != null}" th:text="| · Operación ${p.operacion}|"></small></p>
     <div class="row g-3 text-break">

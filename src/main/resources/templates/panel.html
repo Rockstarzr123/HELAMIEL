@@ -21,6 +21,7 @@
             <p class="admin-subtitle">Un resumen del catálogo y los recorridos registrados.</p>
         </div>
         <div class="panel-header-actions">
+            <a class="btn btn-outline-brand" href="/ventas">Ventas y reportes</a>
             <a class="btn btn-primary-brand" th:href="@{/pedidos}">Gestionar pedidos</a>
             <a class="btn btn-outline-brand" th:href="@{/vitrina}">
                 <i class="bi bi-eye" aria-hidden="true"></i> Vitrina pública
@@ -31,6 +32,14 @@
         </div>
     </header>
 
+    <section class="row g-3 mb-4" aria-label="Ventas cobradas">
+        <div class="col-md-6"><a href="/ventas" class="resumen-ventas elegido">Ventas de hoy
+            <strong th:text="${'$ ' + #numbers.formatDecimal(ventas.dia.total,1,'POINT',2,'COMMA')}"></strong>
+            <span>Ver reporte diario →</span></a></div>
+        <div class="col-md-6"><a href="/ventas?mensual=true" class="resumen-ventas">Ventas del mes
+            <strong th:text="${'$ ' + #numbers.formatDecimal(ventas.mes.total,1,'POINT',2,'COMMA')}"></strong>
+            <span>Ver reporte mensual →</span></a></div>
+    </section>
     <section class="stat-cards panel-stat-cards" aria-label="Resumen actual">
         <article class="stat-card stat-card-primary">
             <span class="stat-icon bg-primary-soft"><i class="bi bi-box-seam" aria-hidden="true"></i></span>

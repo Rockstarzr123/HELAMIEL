@@ -25,6 +25,7 @@
       <ol><li>Recibido</li><li>En preparación</li><li>Listo</li><li>Entregado</li></ol>
       <p id="detalle"></p>
       <small id="actualizacion"></small>
+      <p th:if="${factura != null}"><a download class="cta" th:href="@{/tienda/factura/{n}(n=${factura})}">Descargar factura PDF</a></p>
     </section>
   </section>
 </main>

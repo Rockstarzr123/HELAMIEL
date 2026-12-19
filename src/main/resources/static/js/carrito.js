@@ -152,6 +152,7 @@
       $('#recibo p').textContent='Pedido #'+data.numero+' · '+currency.format(data.total)+' · '+data.pago+'. No se realizó ningún cobro.';
       $('#operacion').textContent=data.operacion?'Operación de prueba: '+data.operacion:'';
       $('#recibo').hidden=false;
+      $('#factura').href='/tienda/factura/'+data.numero;
       $('#rastrear').href='/seguimiento?numero='+data.numero;
       open();
       drawer.scrollTop=0;

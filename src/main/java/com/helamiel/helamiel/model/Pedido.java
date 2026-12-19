@@ -32,6 +32,8 @@ public class Pedido {
         };
     }
     public LocalDateTime fecha = LocalDateTime.now(ZoneId.of("America/Bogota"));
+    public LocalDateTime fechaPago;
+    public LocalDateTime getFechaVenta() { return fechaPago == null ? fecha : fechaPago; }
     public String cliente;
     public String telefono;
     public String direccion;

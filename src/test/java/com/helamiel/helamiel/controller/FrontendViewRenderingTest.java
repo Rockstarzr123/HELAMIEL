@@ -315,4 +315,50 @@ class FrontendViewRenderingTest {
                 .content("{\"token\":\""+token+"\",\"tarjeta\":\"DEMO_VISA\"}")).andExpect(status().isConflict());
         org.junit.jupiter.api.Assertions.assertEquals(1,producto.getStock());
     }
+    @Test @Transactional
+    void facturaYReporteAlCobrar() throws Exception {
+        var sesion = new org.springframework.mock.web.MockHttpSession();
+        var producto = helado();
+        mockMvc.perform(post("/tienda/pedidos").session(sesion).with(csrf()).contentType("application/json")
+                .content(compra(producto,2))).andExpect(status().isOk());
+        var pedido = pedidos.findAllByOrderByIdDesc().get(0);
+        var factura = mockMvc.perform(get("/tienda/factura/"+pedido.getNumero()).session(sesion))
+                .andExpect(status().isOk()).andExpect(content().contentType("application/pdf"))
+                .andReturn().getResponse().getContentAsByteArray();
+        org.junit.jupiter.api.Assertions.assertTrue(new String(factura,0,5,java.nio.charset.StandardCharsets.US_ASCII).equals("%PDF-"));
+        var fecha = pedido.fecha.toLocalDate();
+        var ventas = new com.helamiel.helamiel.service.VentasService(pedidos);
+        org.junit.jupiter.api.Assertions.assertEquals(0,ventas.informe(fecha).dia().unidades());
+        for(int i=0;i<3;i++) servicio.cambiar(pedido.id,pedido.getSiguiente());
+        pedidos.flush();
+        org.junit.jupiter.api.Assertions.assertEquals(2,ventas.informe(fecha).dia().unidades());
+        org.junit.jupiter.api.Assertions.assertEquals(0,ventas.informe(fecha).mes().total().compareTo(new BigDecimal("10000")));
+        mockMvc.perform(get("/ventas").with(user("admin").roles("ADMIN")).sessionAttr("usuarioLogueado","admin"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("10.000,00")));
+        mockMvc.perform(get("/ventas/reporte.pdf").param("fecha",fecha.toString()).param("mensual","true")
+                .with(user("admin").roles("ADMIN")).sessionAttr("usuarioLogueado","admin"))
+                .andExpect(status().isOk()).andExpect(content().contentType("application/pdf"));
+        mockMvc.perform(get("/ventas/reporte.csv").param("fecha",fecha.toString()).with(user("admin").roles("ADMIN"))
+                .sessionAttr("usuarioLogueado","admin")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("10000")));
+    }
+
+    @Test @Transactional
+    void ventasPorFechaYCancelacion() {
+        var producto=helado();
+        var fecha=java.time.LocalDate.of(2026,2,2);
+        for(int i=0;i<4;i++) {
+            var p = new com.helamiel.helamiel.model.Pedido();
+            p.operacion=java.util.UUID.randomUUID().toString();
+            p.referencia=java.util.UUID.randomUUID().toString();
+            p.fechaPago=fecha.atStartOfDay().minusDays(i==3 ? 0 : i);
+            p.total=new BigDecimal("5000");
+            p.lineas.add(new com.helamiel.helamiel.model.Pedido.Linea(producto,1));
+            if(i==3) p.estado=com.helamiel.helamiel.model.Pedido.Estado.CANCELADO;
+            pedidos.saveAndFlush(p);
+        }
+        var informe = new com.helamiel.helamiel.service.VentasService(pedidos).informe(fecha);
+        org.junit.jupiter.api.Assertions.assertEquals(1,informe.dia().pedidos().size());
+        org.junit.jupiter.api.Assertions.assertEquals(2,informe.mes().pedidos().size());
+    }
 }

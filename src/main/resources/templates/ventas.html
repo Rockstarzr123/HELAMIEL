@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titulo='Ventas | Helamiel')}"></head>
+<body class="admin-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<aside th:replace="~{fragments/layout :: sidebar(activo='ventas')}"></aside>
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<main class="admin-content" id="main-content">
+  <header class="admin-header">
+    <div><p class="eyebrow">HELAMIEL · DEMOSTRACIÓN</p><h1 class="admin-title">Ventas y reportes</h1>
+    <p class="admin-subtitle">Pagos aprobados y cobros al entregar. Se excluyen pedidos cancelados y pagos pendientes.</p></div>
+  </header>
+  <form action="/ventas" class="d-flex gap-2 align-items-end flex-wrap mb-4">
+    <label>Fecha en Colombia<input class="form-control" type="date" name="fecha" th:value="${informe.fecha}" required></label>
+    <input type="hidden" name="mensual" th:value="${mensual}">
+    <button class="btn btn-primary-brand">Consultar</button>
+    <a href="/ventas" class="btn btn-outline-brand">Hoy</a>
+  </form>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6" th:each="mes : ${ {false,true} }" th:with="r=${informe.periodo(mes)}">
+      <a class="resumen-ventas" th:classappend="${mensual == mes} ? 'elegido'" th:href="@{/ventas(fecha=${informe.fecha},mensual=${mes})}">
+        <span th:text="${mes ? 'Ventas del mes · ' + #temporals.format(informe.fecha,'MM/yyyy') : 'Ventas del día · ' + #temporals.format(informe.fecha,'dd/MM/yyyy')}"></span>
+        <strong th:text="${'$ ' + #numbers.formatDecimal(r.total,1,'POINT',2,'COMMA')}"></strong>
+        <span th:text="|${r.pedidos.size()} ventas · ${r.unidades} unidades|"></span>
+      </a>
+    </div>
+  </div>
+  <section class="bg-white border rounded-4 p-3 p-md-4">
+    <header class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+      <div><h2 class="h4" th:text="${mensual ? 'Detalle mensual' : 'Detalle diario'}"></h2>
+        <span th:text="${'Promedio por venta $ ' + #numbers.formatDecimal(resumen.promedio,1,'POINT',2,'COMMA') + ' COP'}"></span></div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary-brand" th:href="@{/ventas/reporte.pdf(fecha=${informe.fecha},mensual=${mensual})}">Descargar PDF</a>
+        <a class="btn btn-outline-brand" th:href="@{/ventas/reporte.csv(fecha=${informe.fecha},mensual=${mensual})}">Descargar CSV</a>
+      </div>
+    </header>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Fecha de cobro</th><th>Pedido</th><th>Pago</th><th>Total COP</th><th>Factura</th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${resumen.pedidos}">
+          <td th:text="${#temporals.format(p.fechaVenta,'dd/MM/yyyy HH:mm')}"></td>
+          <td><a th:href="|/pedidos#pedido-${p.id}|" th:text="|#${p.numero}|"></a></td>
+          <td th:text="${p.operacion == null ? 'Al recibir' : 'Tarjeta'}"></td>
+          <td th:text="${'$ ' + #numbers.formatDecimal(p.total,1,'POINT',2,'COMMA')}"></td>
+          <td><a th:href="@{/ventas/facturas/{id}(id=${p.id})}">Ver PDF</a></td>
+        </tr>
+        <tr th:if="${resumen.pedidos.isEmpty()}"><td colspan="5" class="py-4 text-center">Sin ventas en este período.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/js/admin.js"></script>
+</body></html>

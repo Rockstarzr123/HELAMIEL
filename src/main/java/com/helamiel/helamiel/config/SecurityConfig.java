@@ -107,8 +107,8 @@ public class SecurityConfig {
                     org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/login", "/api/auth/register"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/vitrina", "/tienda/pago/iniciar", "/tienda/pago/confirmar", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado").permitAll()
-                .requestMatchers("/", "/panel", "/pedidos", "/pedidos/**", "/productos/**", "/guardar", "/logout").hasRole("ADMIN")
+                .requestMatchers("/vitrina", "/tienda/factura/*", "/tienda/pago/iniciar", "/tienda/pago/confirmar", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado").permitAll()
+                .requestMatchers("/", "/panel", "/ventas", "/ventas/**", "/pedidos", "/pedidos/**", "/productos/**", "/guardar", "/logout").hasRole("ADMIN")
                 .requestMatchers("/login", "/api/auth/login", "/api/auth/register", "/css/**", "/js/**", "/img/**",
                     "/error").permitAll()
                 .anyRequest().hasRole("ADMIN"))

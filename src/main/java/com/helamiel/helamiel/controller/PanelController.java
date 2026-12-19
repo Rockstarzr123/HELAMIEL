@@ -14,8 +14,10 @@ public class PanelController {
 
     private final ProductoService productoService;
     private final RutaService rutaService;
+    private final com.helamiel.helamiel.service.VentasService ventas;
 
-    public PanelController(ProductoService productoService, RutaService rutaService) {
+    public PanelController(ProductoService productoService, RutaService rutaService, com.helamiel.helamiel.service.VentasService ventas) {
+        this.ventas=ventas;
         this.productoService = productoService;
         this.rutaService = rutaService;
     }
@@ -32,6 +34,7 @@ public class PanelController {
         model.addAttribute("totalRutas", rutaService.listar().size());
         model.addAttribute("productosRecientes", productos.stream().limit(5).toList());
 
+        model.addAttribute("ventas",ventas.informe(java.time.LocalDate.now(com.helamiel.helamiel.service.VentasService.ZONA)));
         return "panel";
     }
 }

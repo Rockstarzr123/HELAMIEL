@@ -52,6 +52,7 @@ public class PedidoService {
         pedido.referencia = clave;
         pedido.numeroPublico = RANDOM.nextLong(100000000000L,1000000000000L);
         pedido.operacion = operacion;
+        if (operacion != null) pedido.fechaPago = pedido.fecha;
         return pedidos.saveAndFlush(pedido);
     }
 
@@ -94,6 +95,8 @@ public class PedidoService {
                 producto.setStock(Math.addExact(producto.getStock(),linea.cantidad));
             }
         }
+        if (destino == Pedido.Estado.ENTREGADO && p.operacion == null)
+            p.fechaPago = java.time.LocalDateTime.now(java.time.ZoneId.of("America/Bogota"));
         p.estado = destino;
     }
 }

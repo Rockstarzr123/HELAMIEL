@@ -12,6 +12,14 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
     @Query("select p.id from Pedido p where p.estado=:estado order by p.id desc")
     List<Long> numerosPorEstado(Pedido.Estado estado);
 
+    @Query("""
+        select distinct p from Pedido p left join fetch p.lineas
+        where p.estado <> CANCELADO
+          and (p.operacion is not null or p.estado = ENTREGADO)
+          and coalesce(p.fechaPago,p.fecha) >= :inicio and coalesce(p.fechaPago,p.fecha) < :fin
+        """)
+    List<Pedido> ventas(java.time.LocalDateTime inicio, java.time.LocalDateTime fin);
+
     Optional<Pedido> findByReferencia(String referencia);
     List<Pedido> findAllByOrderByIdDesc();
 
