@@ -31,6 +31,12 @@
 
     <div class="topbar-spacer"></div>
 
+    <a href="/pedidos" id="avisos" aria-label="Pedidos pendientes"><i class="bi bi-bell" aria-hidden="true"></i><span>…</span></a>
+    <div id="nuevo-pedido" role="status" hidden>
+        <i class="bi bi-bag-check" aria-hidden="true"></i><a href="/pedidos"></a>
+        <button type="button" aria-label="Descartar aviso">×</button>
+    </div>
+    <script defer src="/js/avisos.js"></script>
     <div class="topbar-user">
         <span class="topbar-user-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
         <span class="topbar-user-copy">

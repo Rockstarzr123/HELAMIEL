@@ -101,7 +101,7 @@ public class SecurityConfig {
                     org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/vitrina", "/tienda/pedidos").permitAll()
+                .requestMatchers("/vitrina", "/tienda/pedidos", "/seguimiento", "/seguimiento/estado").permitAll()
                 .requestMatchers("/", "/panel", "/pedidos", "/pedidos/**", "/productos/**", "/guardar", "/logout").hasRole("ADMIN")
                 .requestMatchers("/login", "/plantilla-demo.html", "/api/auth/**", "/css/**", "/js/**", "/img/**",
                     "/webjars/**", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()

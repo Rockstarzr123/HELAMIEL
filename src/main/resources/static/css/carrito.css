@@ -39,3 +39,7 @@ nav .access:after{content:'Admin';font-size:14px}
 #carrito{padding-inline:18px}
 #contacto{flex-direction:column;align-items:start}
 }
+.seguir{color:var(--berry);white-space:nowrap}
+.regresar{display:block;text-align:center;margin-top:14px}
+@media(max-width:650px){nav{gap:5px}.seguir{font-size:14px}nav .logo{font-size:26px}nav .access{padding:3px}#abrir{padding:8px;gap:4px}}
+@media(max-width:370px){nav{justify-content:space-between}nav .logo{font-size:23px}nav .access:after,.seguir,#abrir{font-size:12px}}

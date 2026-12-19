@@ -9,7 +9,7 @@
   <header class="admin-header">
     <div><p class="eyebrow">VENTAS · DEMOSTRACIÓN</p><h1 class="admin-title">Pedidos</h1>
       <p class="admin-subtitle">El stock se descuenta al confirmar. Cancelar devuelve las unidades al inventario.</p></div>
-    <a href="/pedidos" class="btn btn-outline-brand">Actualizar lista</a>
+    <a href="/pedidos" class="btn btn-outline-brand">Actualizar ahora</a>
   </header>
   <p role="status" class="alert alert-info" th:if="${aviso}" th:text="${aviso}"></p>
   <div class="d-flex gap-3 flex-wrap mb-4">
@@ -21,7 +21,8 @@
     </select>
   </div>
   <p id="sin-pedidos" th:hidden="${!pedidos.isEmpty()}">No hay pedidos para mostrar.</p>
-  <article class="pedido bg-white border rounded-4 p-4 mb-3" th:each="p : ${pedidos}" th:attr="data-estado=${p.estado}">
+  <div id="tablero">
+  <article th:id="|pedido-${p.id}|" th:data-numero="${p.id}" class="pedido bg-white border rounded-4 p-4 mb-3" th:each="p : ${pedidos}" th:attr="data-estado=${p.estado}">
     <header class="d-flex align-items-center flex-wrap gap-3 mb-3">
       <h2 class="h4 m-0" th:text="|Pedido #${p.id}|"></h2>
       <strong class="badge text-bg-light p-2" th:text="${p.estado}"></strong>
@@ -44,6 +45,7 @@
       <button class="btn btn-outline-danger" name="estado" value="CANCELADO">Cancelar pedido</button>
     </form>
   </article>
+  </div>
 </main>
 <script src="/js/admin.js"></script>
 <script src="/js/pedidos.js"></script>

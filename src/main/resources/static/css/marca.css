@@ -28,3 +28,12 @@ body.admin-page,body.login-page,.login-access-panel{background:#faf7f9}
 .foto-editor label{min-width:0;margin:0;flex:1}
 .foto-editor input{margin:5px 0}
 .foto-editor small{font-weight:400;color:#675669}
+
+#avisos{display:inline-flex;align-items:center;gap:4px;color:#aa034b;font-size:20px;text-decoration:none}
+#avisos span{font-size:13px;line-height:23px;min-width:23px;padding:0 4px;text-align:center;color:white;background:#ac064a;border-radius:16px}
+#nuevo-pedido:not([hidden]){display:flex;align-items:center;gap:12px;position:fixed;right:16px;bottom:20px;z-index:1040;padding:14px 18px;border-radius:16px;background:#59102e;box-shadow:0 8px 32px #38052533;color:white;max-width:calc(100vw - 32px)}
+#nuevo-pedido a{color:white;font-weight:600}
+#nuevo-pedido button{border:0;color:white;background:transparent;font-size:22px}
+.pedido{scroll-margin-top:100px}
+.pedido:target{outline:2px solid #ac064a}
+@media(max-width:520px){.admin-topbar{gap:8px}.admin-topbar .topbar-brand-icon{display:none}.admin-topbar .topbar-brand-word{font-size:22px}}

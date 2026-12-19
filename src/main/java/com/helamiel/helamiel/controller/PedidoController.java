@@ -37,6 +37,27 @@ public class PedidoController {
         }
     }
 
+    @GetMapping("/seguimiento")
+    public String seguimiento(@RequestParam(defaultValue="") String numero, Model model) {
+        model.addAttribute("numero", numero);
+        return "seguimiento";
+    }
+
+    @GetMapping("/seguimiento/estado")
+    @ResponseBody
+    public ResponseEntity<?> estado(@RequestParam Long numero) {
+        return pedidos.consultarEstado(numero)
+                .map(estado -> ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                        .body(Map.of("numero", numero, "estado", estado)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/pedidos/pendientes")
+    @ResponseBody
+    public java.util.List<Long> pendientes() {
+        return pedidos.numerosPorEstado(Pedido.Estado.PENDIENTE);
+    }
+
     @GetMapping("/pedidos")
     public String listar(Model model) {
         model.addAttribute("pedidos",pedidos.findAllByOrderByIdDesc());

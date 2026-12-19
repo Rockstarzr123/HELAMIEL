@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Seguir mi pedido | Helamiel</title>
+  <link rel="stylesheet" href="/css/carta.css">
+  <link rel="stylesheet" href="/css/seguimiento.css">
+</head>
+<body>
+<nav><a class="logo" href="/vitrina">Helamiel</a><a href="/vitrina">Volver a la tienda</a></nav>
+<main>
+  <section class="tracking">
+    <small>Helamiel · Tienda de muestra</small>
+    <h1>¿Cómo va <em>mi pedido?</em></h1>
+    <form action="/seguimiento" method="get">
+      <label for="numero">Número de pedido</label>
+      <div><input type="text" id="numero" name="numero" th:value="${numero}" inputmode="numeric" placeholder="Ej. 123" maxlength="21" required>
+        <button class="cta">Consultar</button></div>
+    </form>
+    <p id="mensaje" role="status">Usa el número que recibiste al confirmar la compra.</p>
+    <section id="resultado" hidden>
+      <h2></h2>
+      <ol><li>Recibido</li><li>En preparación</li><li>Listo</li><li>Entregado</li></ol>
+      <p id="detalle"></p>
+      <small id="actualizacion"></small>
+    </section>
+  </section>
+</main>
+<script src="/js/seguimiento.js"></script>
+</body></html>

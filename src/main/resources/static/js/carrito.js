@@ -118,6 +118,7 @@
       form.reset(); $('#vacio').hidden=true;
       $('#recibo p').textContent='Pedido #'+data.numero+' · '+currency.format(data.total)+' · Pendiente de preparación. No se realizó ningún cobro.';
       $('#recibo').hidden=false;
+      document.querySelector('#rastrear').href='/seguimiento?numero='+data.numero;
       open();
       drawer.scrollTop=0;
     } catch {$('#error').textContent='No pudimos confirmar la respuesta. Reintenta sin cambiar el carrito.';}

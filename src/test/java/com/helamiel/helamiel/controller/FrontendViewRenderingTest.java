@@ -252,4 +252,22 @@ class FrontendViewRenderingTest {
             productoRepository.deleteById(producto.getId());
         }
     }
+    @Test @Transactional
+    void seguimientoPublicoYAvisos() throws Exception {
+        var producto = helado();
+        mockMvc.perform(post("/tienda/pedidos").with(csrf()).contentType("application/json").content(compra(producto,1)))
+                .andExpect(status().isOk());
+        var pedido = pedidos.findAllByOrderByIdDesc().get(0);
+        mockMvc.perform(get("/seguimiento").param("numero",pedido.id.toString()))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Consultar")));
+        mockMvc.perform(get("/seguimiento/estado").param("numero",pedido.id.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"numero\":"+pedido.id+",\"estado\":\"PENDIENTE\"}",org.springframework.test.json.JsonCompareMode.STRICT));
+        mockMvc.perform(get("/pedidos/pendientes").with(user("admin").roles("ADMIN")).sessionAttr("usuarioLogueado","admin"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString(pedido.id.toString())));
+        servicio.cambiar(pedido.id, pedido.getSiguiente());
+        mockMvc.perform(get("/seguimiento/estado").param("numero",pedido.id.toString()))
+                .andExpect(content().string(containsString("PREPARANDO")));
+        mockMvc.perform(get("/seguimiento/estado").param("numero","99999999999")).andExpect(status().isNotFound());
+    }
 }
