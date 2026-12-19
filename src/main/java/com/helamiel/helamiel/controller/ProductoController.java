@@ -125,7 +125,12 @@ public class ProductoController {
             return "redirect:/productos";
         }
 
-        productoService.editarProducto(idProducto, productoDTO);
+        try {
+            productoService.editarProducto(idProducto, productoDTO);
+        } catch (java.util.ConcurrentModificationException ex) {
+            redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
+            return "redirect:/productos";
+        }
         redirectAttributes.addFlashAttribute("mensajeExito",
                 "Producto \"" + productoDTO.getNombre() + "\" actualizado correctamente.");
 
@@ -135,7 +140,10 @@ public class ProductoController {
     @PostMapping("/eliminar/{idProducto}")
     public String eliminar(@PathVariable int idProducto, RedirectAttributes redirectAttributes) {
         Producto producto = productoService.buscarProducto(idProducto);
-        productoService.eliminarProducto(idProducto);
+        if (!productoService.eliminarSiDisponible(idProducto)) {
+            redirectAttributes.addFlashAttribute("mensajeError","Este producto tiene pedidos abiertos. Puedes desactivarlo hasta completarlos.");
+            return "redirect:/productos";
+        }
 
         redirectAttributes.addFlashAttribute("mensajeExito",
                 "Producto \"" + producto.getNombre() + "\" eliminado correctamente.");

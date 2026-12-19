@@ -25,6 +25,18 @@ public class ProductoService {
     private ProductoRepository productoRepository;
 
     @Autowired
+    private com.helamiel.helamiel.repository.PedidoRepository pedidos;
+
+    public boolean eliminarSiDisponible(long id) {
+        var p = productoRepository.bloquear(id).orElseThrow();
+        if (pedidos.pendientes(id, java.util.EnumSet.range(
+                com.helamiel.helamiel.model.Pedido.Estado.PENDIENTE,
+                com.helamiel.helamiel.model.Pedido.Estado.LISTO)) > 0) return false;
+        productoRepository.delete(p);
+        return true;
+    }
+
+    @Autowired
     private com.helamiel.helamiel.repository.FotoRepository fotos;
 
     public void actualizarFoto(Long id, byte[] jpeg) {
@@ -189,9 +201,12 @@ public class ProductoService {
         if (productoRepository.existePorNombreYCategoriaExcluyendoId(dto.getNombre(), dto.getCategoria(), id)) {
             throw new ProductoDuplicadoException(dto.getNombre(), dto.getCategoria());
         }
-        Optional<Producto> optional = productoRepository.findById(id);
+        Optional<Producto> optional = productoRepository.bloquear(id);
         if (optional.isPresent()) {
             Producto producto = optional.get();
+            if (dto.getStockInicial() != null && dto.getStockInicial() != producto.getStock()) {
+                throw new java.util.ConcurrentModificationException("Las existencias cambiaron. Revisa el stock actualizado antes de editar.");
+            }
             producto.setNombre(dto.getNombre());
             producto.setDescripcion(dto.getDescripcion());
             producto.setCategoria(dto.getCategoria());

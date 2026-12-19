@@ -21,7 +21,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/login",
                         "/logout",
                         "/plantilla-demo.html",
-                        "/vitrina",
+                        "/vitrina", "/tienda/pedidos",
                         "/api/**",
                         "/img/**",
                         "/css/**",

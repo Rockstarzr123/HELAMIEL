@@ -43,7 +43,7 @@ p{color:#6e5664;margin:4px 0 18px}
 dialog{border:none;padding:0;border-radius:22px;max-width:min(92vw,470px);width:100%;color:inherit}
 dialog::backdrop{background:#2b001cb3}
 dialog img{max-height:55vh;object-fit:contain}
-dialog button{position:absolute;right:12px;top:12px;border:0;background:white;border-radius:50%;width:40px;height:40px;font-size:24px}
+dialog > button{position:absolute;right:12px;top:12px;border:0;background:white;border-radius:50%;width:40px;height:40px;font-size:24px}
 footer{border-top:1px solid #eee0e6;font-size:14px}
 @media(max-width:1060px){.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){

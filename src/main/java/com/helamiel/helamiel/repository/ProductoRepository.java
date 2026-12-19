@@ -17,6 +17,9 @@ import java.util.Optional;
  * duplicados).</p>
  */
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Producto p where p.id = :id")
+    Optional<Producto> bloquear(Long id);
 
     /**
      * Lista todos los productos del mas reciente al mas antiguo.

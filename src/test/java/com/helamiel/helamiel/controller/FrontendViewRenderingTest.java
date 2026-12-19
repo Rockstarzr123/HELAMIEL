@@ -172,4 +172,84 @@ class FrontendViewRenderingTest {
                     .andExpect(content().contentType("image/jpeg"));
         }
     }
+    @Autowired private com.helamiel.helamiel.repository.PedidoRepository pedidos;
+    @Autowired private com.helamiel.helamiel.service.PedidoService servicio;
+
+    private Producto helado() {
+        var p = new Producto("Coco", "Prueba", "Helados", new BigDecimal("5000"), 3, LocalDateTime.now());
+        p.setEstado(true);
+        return productoRepository.saveAndFlush(p);
+    }
+
+    private String compra(Producto p, int cantidad) {
+        return """
+            {"referencia":"%s","cliente":"Cliente Demo","telefono":"0000000000","domicilio":true,
+             "direccion":"Calle de muestra","items":[{"id":%d,"precio":5000,"cantidad":%d}]}
+            """.formatted(java.util.UUID.randomUUID(),p.getId(),cantidad);
+    }
+
+    @Test @Transactional
+    void pedidoUnicoYCancelacion() throws Exception {
+        var p = helado();
+        var body = compra(p,2);
+        for (int n=0;n<2;n++)
+            mockMvc.perform(post("/tienda/pedidos").with(csrf()).contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("10000")));
+        org.junit.jupiter.api.Assertions.assertEquals(1,p.getStock());
+        var pedido = pedidos.findAllByOrderByIdDesc().get(0);
+        mockMvc.perform(get("/pedidos").with(user("admin").roles("ADMIN")).sessionAttr("usuarioLogueado","admin"))
+            .andExpect(status().isOk()).andExpect(content().string(containsString("Cliente Demo")))
+            .andExpect(content().string(containsString("Iniciar preparación")));
+        mockMvc.perform(post("/pedidos/"+pedido.id).with(csrf()).with(user("admin").roles("ADMIN"))
+                .sessionAttr("usuarioLogueado","admin").param("estado","CANCELADO"))
+            .andExpect(redirectedUrl("/pedidos"));
+        org.junit.jupiter.api.Assertions.assertEquals(3,p.getStock());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () ->
+                servicio.cambiar(pedido.id,com.helamiel.helamiel.model.Pedido.Estado.CANCELADO));
+        org.junit.jupiter.api.Assertions.assertEquals(3,p.getStock());
+    }
+
+    @Test @Transactional
+    void noAceptaStockInsuficiente() throws Exception {
+        var p=helado();
+        mockMvc.perform(post("/tienda/pedidos").with(csrf()).contentType("application/json").content(compra(p,4)))
+            .andExpect(status().isConflict());
+        org.junit.jupiter.api.Assertions.assertEquals(3,p.getStock());
+    }
+
+    @Test @Transactional
+    void entregaMantieneDescuento() throws Exception {
+        var p=helado();
+        mockMvc.perform(post("/tienda/pedidos").with(csrf()).contentType("application/json").content(compra(p,1)))
+            .andExpect(status().isOk());
+        var pedido=pedidos.findAllByOrderByIdDesc().get(0);
+        for (int n=0;n<3;n++) servicio.cambiar(pedido.id,pedido.getSiguiente());
+        org.junit.jupiter.api.Assertions.assertEquals("ENTREGADO",pedido.estado.name());
+        org.junit.jupiter.api.Assertions.assertEquals(2,p.getStock());
+    }
+    @Test
+    void dosComprasSobreLaUltimaUnidad() throws Exception {
+        var producto = helado();
+        producto.setStock(1);
+        productoRepository.saveAndFlush(producto);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var inicio = new java.util.concurrent.CyclicBarrier(2);
+        java.util.concurrent.Callable<Integer> orden = () -> {
+            inicio.await(5,java.util.concurrent.TimeUnit.SECONDS);
+            return mockMvc.perform(post("/tienda/pedidos").with(csrf()).contentType("application/json")
+                    .content(compra(producto,1))).andReturn().getResponse().getStatus();
+        };
+        try {
+            var primero = pool.submit(orden);
+            var segundo = pool.submit(orden);
+            org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(200,409),
+                    java.util.Set.of(primero.get(),segundo.get()));
+            org.junit.jupiter.api.Assertions.assertEquals(0,productoRepository.findById(producto.getId()).orElseThrow().getStock());
+        } finally {
+            pool.shutdownNow();
+            pedidos.findAll().stream().filter(p -> p.lineas.stream()
+                    .anyMatch(l -> l.productoId.equals(producto.getId()))).forEach(pedidos::delete);
+            productoRepository.deleteById(producto.getId());
+        }
+    }
 }

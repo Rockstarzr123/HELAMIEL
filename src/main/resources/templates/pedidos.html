@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titulo='Pedidos | HELAMIEL')}"></head>
+<body class="admin-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<aside th:replace="~{fragments/layout :: sidebar(activo='pedidos')}"></aside>
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<main class="admin-content" id="main-content">
+  <header class="admin-header">
+    <div><p class="eyebrow">VENTAS · DEMOSTRACIÓN</p><h1 class="admin-title">Pedidos</h1>
+      <p class="admin-subtitle">El stock se descuenta al confirmar. Cancelar devuelve las unidades al inventario.</p></div>
+    <a href="/pedidos" class="btn btn-outline-brand">Actualizar lista</a>
+  </header>
+  <p role="status" class="alert alert-info" th:if="${aviso}" th:text="${aviso}"></p>
+  <div class="d-flex gap-3 flex-wrap mb-4">
+    <input class="form-control w-auto" id="consulta" type="search" placeholder="N.º, cliente o producto" aria-label="Buscar pedido">
+    <select class="form-select w-auto" id="estado" aria-label="Estado">
+      <option value="">Todos los estados</option><option value="PENDIENTE">Pendientes</option>
+      <option value="PREPARANDO">Preparando</option><option value="LISTO">Listos</option>
+      <option value="ENTREGADO">Entregados</option><option value="CANCELADO">Cancelados</option>
+    </select>
+  </div>
+  <p id="sin-pedidos" th:hidden="${!pedidos.isEmpty()}">No hay pedidos para mostrar.</p>
+  <article class="pedido bg-white border rounded-4 p-4 mb-3" th:each="p : ${pedidos}" th:attr="data-estado=${p.estado}">
+    <header class="d-flex align-items-center flex-wrap gap-3 mb-3">
+      <h2 class="h4 m-0" th:text="|Pedido #${p.id}|"></h2>
+      <strong class="badge text-bg-light p-2" th:text="${p.estado}"></strong>
+      <span th:text="${#temporals.format(p.fecha,'dd/MM/yyyy · HH:mm')}"></span>
+      <strong class="ms-auto fs-5" th:text="${'$ ' + #numbers.formatDecimal(p.total,1,'POINT',2,'COMMA')}"></strong>
+    </header>
+    <div class="row g-3 text-break">
+      <div class="col-md-5"><strong th:text="${p.cliente}"></strong> · <span th:text="${p.telefono}"></span>
+        <p th:text="${p.direccion == null ? 'Recogida en tienda' : 'Domicilio · ' + p.direccion}"></p></div>
+      <div class="col-md-7">
+        <div class="d-flex justify-content-between gap-2" th:each="l : ${p.lineas}">
+          <span th:text="|${l.cantidad} × ${l.nombre}|"></span>
+          <span th:text="${'$ ' + #numbers.formatDecimal(l.precio * l.cantidad,1,'POINT',2,'COMMA')}"></span>
+        </div>
+      </div>
+    </div>
+    <form th:if="${p.siguiente != null}" th:action="@{/pedidos/{id}(id=${p.id})}" method="post" class="d-flex flex-wrap gap-2 mt-3">
+      <button class="btn btn-primary-brand" name="estado" th:value="${p.siguiente}"
+        th:text="${p.siguiente.name() == 'PREPARANDO' ? 'Iniciar preparación' : (p.siguiente.name() == 'LISTO' ? 'Marcar listo' : 'Marcar entregado')}"></button>
+      <button class="btn btn-outline-danger" name="estado" value="CANCELADO">Cancelar pedido</button>
+    </form>
+  </article>
+</main>
+<script src="/js/admin.js"></script>
+<script src="/js/pedidos.js"></script>
+</body></html>

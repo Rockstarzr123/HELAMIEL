@@ -20,6 +20,9 @@ import java.time.LocalDateTime;
 public class ProductoDTO {
 
     private Long id;
+    private Integer stockInicial;
+    public Integer getStockInicial() { return stockInicial; }
+    public void setStockInicial(Integer stockInicial) { this.stockInicial = stockInicial; }
     private transient org.springframework.web.multipart.MultipartFile imagen;
     private transient byte[] jpeg;
     public void setImagen(org.springframework.web.multipart.MultipartFile imagen) { this.imagen = imagen; }

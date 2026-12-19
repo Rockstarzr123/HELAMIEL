@@ -80,10 +80,11 @@ class ProductoControllerTest {
         RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
 
         when(service.buscarProducto(4)).thenReturn(producto);
+        when(service.eliminarSiDisponible(4)).thenReturn(true);
 
         String vista = controller.eliminar(4, redirectAttributes);
 
         assertEquals("redirect:/productos", vista);
-        verify(service, times(1)).eliminarProducto(4);
+        verify(service, times(1)).eliminarSiDisponible(4);
     }
 }

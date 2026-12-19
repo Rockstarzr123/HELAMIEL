@@ -6,12 +6,16 @@
   <title>Helamiel | Vitrina pública</title>
   <meta name="description" content="Conoce la carta de helados artesanales y paletas de Helamiel.">
   <link rel="stylesheet" th:href="@{/css/carta.css}">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <link rel="stylesheet" href="/css/carrito.css">
 </head>
 <body id="inicio">
 <nav aria-label="Principal">
   <a class="logo" href="#inicio">Helamiel</a>
   <a class="catalog" href="#sabores">Productos</a>
+  <a class="catalog" href="#contacto">Contacto</a>
   <a class="access" th:href="@{/login}">Ingresar como admin</a>
+  <button type="button" id="abrir" aria-haspopup="dialog">Carrito <span aria-live="polite" id="cuenta">0</span></button>
 </nav>
 <main id="main-content">
   <section class="hero">
@@ -31,7 +35,7 @@
     </div>
     <p hidden id="sin-resultados" role="status">No encontramos productos. Prueba con otro sabor o categoría.</p>
     <div class="menu">
-      <article th:each="producto : ${productos}">
+      <article th:attr="data-id=${producto.id},data-stock=${producto.stock},data-precio=${producto.precio}" th:each="producto : ${productos}">
         <button class="zoom" type="button" th:attr="aria-label=|Ampliar foto de ${producto.nombre}|">
           <img th:src="@{/img/productos/{id}(id=${producto.id})}" th:alt="${producto.nombre}" loading="lazy">
         </button>
@@ -43,14 +47,45 @@
           <strong th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}"></strong>
           <span th:classappend="${producto.stock == 0} ? 'sold'" th:text="${producto.stock > 0} ? 'Disponible' : 'Agotado'"></span>
         </div>
-      </div>
+        <button class="add" type="button" th:attr="data-id=${producto.id}" th:disabled="${producto.stock == 0}">+ Agregar</button>
+        </div>
       </article>
     </div>
     <p th:if="${#lists.isEmpty(productos)}">Estamos preparando la carta. Pronto podrás consultar aquí los sabores disponibles.</p>
   </section>
   <dialog><button type="button" aria-label="Cerrar">×</button><section></section></dialog>
 </main>
+<dialog id="carrito" aria-labelledby="titulo-carrito">
+  <header><h2 id="titulo-carrito">Tu carrito</h2><button id="cerrar" type="button" aria-label="Cerrar carrito">×</button></header>
+  <div id="lineas"></div>
+  <p id="vacio">Tu carrito está vacío. Elige un sabor para empezar.</p>
+  <form id="compra" hidden>
+    <div class="total"><strong>Total</strong><strong id="total"></strong></div>
+    <h3>Datos de entrega</h3>
+    <p>Usa datos ficticios. Es una demostración sin pagos ni entregas reales.</p>
+    <label>Nombre <input name="cliente" required maxlength="80" placeholder="Ana Ejemplo"></label>
+    <label>Teléfono <input name="telefono" required type="tel" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" placeholder="0000000000"></label>
+    <label>¿Cómo lo quieres recibir?
+      <select name="metodo"><option value="recoger">Recoger en tienda</option><option value="domicilio">Domicilio · sin costo</option></select>
+    </label>
+    <p id="punto">Calle del Sorbete 12-34, Medellín · Punto ficticio</p>
+    <label id="destino" hidden>Dirección de entrega <input name="direccion" minlength="5" maxlength="180" placeholder="Calle Nube 10-20, Medellín"></label>
+    <p>Pago simulado al recibir · Precios en COP</p>
+    <p id="error" role="alert"></p>
+    <button type="submit" class="cta">Confirmar pedido</button>
+  </form>
+  <section id="recibo" hidden aria-live="polite">
+    <h3>¡Pedido recibido!</h3><p></p><a href="/vitrina" class="cta">Volver a la tienda</a>
+  </section>
+</dialog>
+<section id="contacto">
+  <div><small>Helamiel · Tienda de muestra</small><h2>Contacto</h2></div>
+  <div><strong>Punto de recogida</strong><br>Calle del Sorbete 12-34, Medellín<br>Lunes a domingo · 11 a. m. a 8 p. m.</div>
+  <div><strong>Atención al cliente</strong><br>+57 000 000 0000<br>pedidos@helamiel.example</div>
+  <p>Dirección y contacto ficticios. Los pedidos se registran para la demostración, sin cobros ni envíos reales.</p>
+</section>
 <footer><span>Precios en pesos colombianos</span><a th:href="@{/login}">Acceso administrativo</a><a href="#inicio">Volver arriba ↑</a></footer>
 <script th:src="@{/js/carta.js}"></script>
+<script src="/js/carrito.js"></script>
 </body>
 </html>

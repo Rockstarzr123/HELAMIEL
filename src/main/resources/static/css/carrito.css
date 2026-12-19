@@ -1,0 +1,41 @@
+nav{position:sticky;top:0;z-index:3;background:white}
+#abrir,.add{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--berry);color:white;font-weight:650;padding:12px 18px;border-radius:28px}
+#cuenta{background:white;color:var(--berry);min-width:24px;border-radius:50%}
+.access{background:#fff0f5;color:var(--berry)}
+.add{margin-top:16px;width:100%}
+.add:disabled{background:#f2e8ee;color:#725866;cursor:default}
+#abrir:hover,.add:hover:not(:disabled){background:#790835}
+#sabores,#contacto{scroll-margin-top:100px}
+#contacto{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding:38px 5%;background:var(--rose);margin-top:30px;overflow-wrap:anywhere}
+#contacto p{width:100%;margin:0;border-top:1px solid #dbb6c4;padding-top:14px;font-size:14px}
+#contacto h2{margin-top:6px}
+body:has(dialog[open]){overflow:hidden}
+#carrito{margin:0 0 0 auto;width:min(100%,460px);max-width:100%;max-height:100dvh;height:100dvh;border-radius:22px 0 0 22px;padding:0 25px 36px;overscroll-behavior:contain}
+#carrito header,.total,.linea,.cantidad{display:flex;align-items:center;gap:14px}
+#carrito header,.total{justify-content:space-between;padding:22px 0}
+#carrito header{position:sticky;top:0;background:white;border-bottom:1px solid #eddde4;z-index:2}
+#carrito h2{font-size:36px}
+#carrito button{border:0}
+#cerrar,.cantidad button{background:#fff1f6;border-radius:50%;width:36px;height:36px;font-size:21px;color:var(--berry)}
+.linea{padding:18px 0;border-bottom:1px solid #eddde4;overflow-wrap:anywhere}
+.linea img{width:88px;height:88px;object-fit:cover;border-radius:14px}
+.cantidad{gap:10px;margin-top:8px}
+.cantidad button:last-child{font-size:14px;width:auto;background:none;text-decoration:underline}
+.cantidad button:disabled{opacity:.45}
+.total{font-size:22px;color:var(--berry)}
+#carrito p{font-size:14px;margin:12px 0}
+#carrito label{font-weight:600;font-size:15px}
+#carrito input,#carrito select{display:block;width:100%;margin:4px 0 12px;border:1px solid #d7c4ce;padding:11px 14px;border-radius:12px;font:inherit;font-weight:400;background:white;color:inherit}
+#carrito .cta{width:100%;text-align:center}
+#error{color:#a40035;font-weight:600}
+#recibo{padding-top:36px}
+@media(max-width:850px){
+nav{gap:8px;padding:12px 0}
+nav .catalog{display:none}
+nav .access{font-size:0;padding:8px;background:none}
+nav .access:after{content:'Admin';font-size:14px}
+#abrir{font-size:14px;padding:9px 12px}
+.add{font-size:14px;padding:10px}
+#carrito{padding-inline:18px}
+#contacto{flex-direction:column;align-items:start}
+}
