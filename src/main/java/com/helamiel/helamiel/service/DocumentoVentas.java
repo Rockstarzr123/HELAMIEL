@@ -112,7 +112,7 @@ public final class DocumentoVentas {
         String titulo = informe.fecha().format(DateTimeFormatter.ofPattern(mensual?"MMMM yyyy":"d 'de' MMMM yyyy",CO));
         var pdf=new DocumentoVentas("Reporte de ventas",titulo);
         var r=informe.periodo(mensual);
-        pdf.parrafo(r.pedidos().size()+" ventas     /     "+r.unidades()+" unidades     /     Promedio "+cop(r.promedio()),12,true,BERRY);
+        pdf.parrafo("Ventas: "+r.pedidos().size()+"     /     Unidades: "+r.unidades()+"     /     Promedio: "+cop(r.promedio()),12,true,BERRY);
         pdf.parrafo("Hora de Colombia · Pagos aprobados y pedidos cobrados al entregar. Se excluyen cancelaciones y pagos pendientes.",10,false,INK);
         var tabla=tabla(23,23,21,10,23);
         fila(tabla,"Fecha y hora","Pedido","Método","Uds.","Total COP");

@@ -21,7 +21,7 @@
       <a class="resumen-ventas" th:classappend="${mensual == mes} ? 'elegido'" th:href="@{/ventas(fecha=${informe.fecha},mensual=${mes})}">
         <span th:text="${mes ? 'Ventas del mes · ' + #temporals.format(informe.fecha,'MM/yyyy') : 'Ventas del día · ' + #temporals.format(informe.fecha,'dd/MM/yyyy')}"></span>
         <strong th:text="${'$ ' + #numbers.formatDecimal(r.total,1,'POINT',2,'COMMA')}"></strong>
-        <span th:text="|${r.pedidos.size()} ventas · ${r.unidades} unidades|"></span>
+        <span th:text="|Ventas: ${r.pedidos.size()} · Unidades: ${r.unidades}|"></span>
       </a>
     </div>
   </div>
